@@ -7,7 +7,7 @@ import { SettingsIcon, TasksIcon, TodayIcon, WeekIcon } from "@/components/icons
 import { app } from "@/config/app";
 
 const items = [
-  { href: "/", label: "Aujourd'hui", short: "Jour", Icon: TodayIcon },
+  { href: "/", label: "Aujourd'hui", short: "Aujourd'hui", Icon: TodayIcon },
   { href: "/semaine", label: "Semaine", short: "Semaine", Icon: WeekIcon },
   { href: "/taches", label: "Toutes les tâches", short: "Tâches", Icon: TasksIcon },
   { href: "/reglages", label: "Réglages", short: "Réglages", Icon: SettingsIcon },

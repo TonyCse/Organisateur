@@ -13,13 +13,14 @@ const hanken = Hanken_Grotesk({
 export const metadata: Metadata = {
   title: { default: app.name, template: `%s · ${app.name}` },
   description: app.description,
+  appleWebApp: { capable: true, title: app.name, statusBarStyle: "black-translucent" },
   robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
   viewportFit: "cover",
   colorScheme: "dark",
-  themeColor: "#0b1426",
+  themeColor: app.themeColor,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

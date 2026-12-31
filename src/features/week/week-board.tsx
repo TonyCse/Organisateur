@@ -37,9 +37,13 @@ const byColumn: KeyboardCoordinateGetter = (event, { currentCoordinates, context
   if (!step) return undefined;
   event.preventDefault();
   const days = [...context.droppableRects.keys()].sort();
-  const from = days.indexOf(context.over?.id ?? "");
-  const rect = context.droppableRects.get(days[from + step] ?? "");
-  return rect && { x: rect.left, y: currentCoordinates.y };
+  // Juste après la saisie, aucune colonne n'est encore survolée : on part de la sienne.
+  const from = days.indexOf(context.over?.id ?? context.active?.data.current?.day);
+  const origin = context.droppableRects.get(days[from] ?? "");
+  const target = context.droppableRects.get(days[from + step] ?? "");
+  if (!origin || !target) return undefined;
+  // Un décalage plutôt qu'une position : la carte n'est pas toujours déjà mesurée.
+  return { x: currentCoordinates.x + target.left - origin.left, y: currentCoordinates.y };
 };
 
 const dropAnimation: DropAnimation = {
@@ -120,7 +124,7 @@ export function WeekBoard({ start, tasks: saved }: Props) {
           </div>
         </div>
         {tasks.length === 0 && (
-          <p className="text-ink-soft">
+          <p className="text-ink">
             Rien cette semaine.{" "}
             <Link
               href={EXAMPLE_LINK}

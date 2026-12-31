@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useLocalNow } from "@/components/clock";
 import { layers } from "@/components/landscape";
 import { sceneAt, scenePhotos, type SceneId } from "@/config/scenes";
+import type { Background } from "@/lib/background";
 import { sceneFade } from "@/lib/motion";
 import type { SceneSetting } from "@/lib/settings-schema";
 
@@ -15,29 +16,49 @@ const forced: Record<Exclude<SceneSetting, "AUTO">, SceneId> = {
   NIGHT: "night",
 };
 
+type Props = {
+  setting: SceneSetting;
+  /** Image choisie par l'utilisateur, à la place du paysage. */
+  background: Background | null;
+};
+
 /** Paysage plein écran, brume et voile. Purement décoratif. */
-export function Scene({ setting }: { setting: SceneSetting }) {
+export function Scene({ setting, background }: Props) {
   const { minutes } = useLocalNow();
   const active = setting === "AUTO" ? sceneAt(minutes) : forced[setting];
 
   return (
     <div aria-hidden data-scene={active} className="fixed inset-0 -z-10 overflow-hidden bg-night">
       {/* La nouvelle ambiance se fond par-dessus l'ancienne, retirée ensuite. */}
-      <AnimatePresence initial={false}>
-        <motion.div
-          key={active}
-          data-scene={active}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { delay: sceneFade.duration, duration: 0 } }}
-          transition={sceneFade}
-          className="absolute inset-0"
-        >
-          <Backdrop id={active} />
-        </motion.div>
-      </AnimatePresence>
+      {background ? (
+        <Custom {...background} />
+      ) : (
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={active}
+            data-scene={active}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { delay: sceneFade.duration, duration: 0 } }}
+            transition={sceneFade}
+            className="absolute inset-0"
+          >
+            <Backdrop id={active} />
+          </motion.div>
+        </AnimatePresence>
+      )}
       <div className="absolute inset-0 bg-(image:--scene-veil)" />
     </div>
+  );
+}
+
+function Custom({ url, veil }: Background) {
+  return (
+    <>
+      {/* Déjà réduite, et privée : l'optimiseur d'images n'y a pas accès. */}
+      <Image src={url} alt="" fill preload unoptimized className="object-cover" />
+      <div className="absolute inset-0 bg-night" style={{ opacity: veil }} />
+    </>
   );
 }
 

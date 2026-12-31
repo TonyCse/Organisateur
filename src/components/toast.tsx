@@ -18,6 +18,8 @@ type Toast = {
   message: string;
   tone?: "info" | "error";
   action?: { label: string; run: () => void };
+  /** Appelé si le message disparaît sans que l'action ait été choisie. */
+  onExpire?: () => void;
 };
 type Entry = Toast & { id: number };
 
@@ -91,14 +93,17 @@ function ToastList({ entries, onDismiss }: { entries: Entry[]; onDismiss: (id: n
 
 function ToastItem({ entry, onDismiss }: { entry: Entry; onDismiss: (id: number) => void }) {
   const [held, setHeld] = useState(false);
-  const { id, message, tone, action } = entry;
+  const { id, message, tone, action, onExpire } = entry;
 
   // Survoler ou atteindre au clavier suspend la disparition.
   useEffect(() => {
     if (held) return;
-    const timer = window.setTimeout(() => onDismiss(id), DURATION_MS);
+    const timer = window.setTimeout(() => {
+      onDismiss(id);
+      onExpire?.();
+    }, DURATION_MS);
     return () => window.clearTimeout(timer);
-  }, [held, id, onDismiss]);
+  }, [held, id, onDismiss, onExpire]);
 
   return (
     <motion.li

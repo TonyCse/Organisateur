@@ -13,7 +13,10 @@ const surface = "relative rounded-control border border-glass-line";
 const body = "block w-full px-3 pb-3 text-left";
 
 export function WeekCard({ task, onToggle, onOpen }: Props) {
-  const { setNodeRef, listeners, attributes, isDragging } = useDraggable({ id: task.id });
+  const { setNodeRef, listeners, attributes, isDragging } = useDraggable({
+    id: task.id,
+    data: { day: task.date },
+  });
 
   return (
     <li

@@ -20,7 +20,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/connexion
       initialNow={Date.now()}
       timezone={app.defaultTimezone}
     >
-      <Scene setting="AUTO" />
+      <Scene setting="AUTO" background={null} />
       <main className="grid min-h-dvh place-items-center px-5 py-10">
         <div className="glass w-full max-w-md animate-enter rounded-panel p-8">
           <h1 className="text-5xl font-extralight tracking-tight">{app.name}</h1>

@@ -26,6 +26,7 @@ model User {
   habitLogs     HabitLog[]
   waterDays     WaterDay[]
   focusSessions FocusSession[]
+  background    Background?
 }
 
 model Account {
@@ -89,6 +90,18 @@ model Settings {
   waterGoalCl Int     @default(200)
   glassCl     Int     @default(25)
   user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Image de fond choisie par l'utilisateur, une seule à la fois.
+model Background {
+  userId    String    @id
+  /// JPEG déjà réduit par le navigateur.
+  data      Bytes
+  /// Opacité du voile sombre (0 à 1) qui garde les textes lisibles.
+  veil      Float
+  updatedAt DateTime  @db.Timestamptz(3)
+  deletedAt DateTime? @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Task {

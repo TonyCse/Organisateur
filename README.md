@@ -2,6 +2,13 @@
 
 Organisateur personnel : Next.js, Prisma, PostgreSQL (Neon), Auth.js.
 
+- **Aujourd'hui** : une phrase devient des tâches, plus l'eau, les rituels et le focus.
+- **Semaine** : sept colonnes, une tâche se glisse d'un jour à l'autre (appui long au doigt, Espace puis flèches au clavier).
+- **Toutes les tâches** : recherche instantanée, en retard, à venir, sans date, faites.
+- **Réglages** : prénom, fuseau, ambiance, image de fond, eau, export, suppression du compte.
+
+`/` ou Ctrl+K place le curseur dans la saisie depuis n'importe quel écran.
+
 ## Prérequis
 
 Node 24, un compte Neon, un compte GitHub, un compte Vercel.
@@ -47,11 +54,20 @@ npm run dev
 
 La connexion ne fonctionne pas sur les préversions, dont l'URL change à chaque fois.
 
+## Mettre à jour
+
+Après avoir récupéré une nouvelle version : `npm install`, puis `npm run db:deploy` si `prisma/migrations/` contient un nouveau dossier.
+
+## Installer sur le téléphone
+
+Ouvre l'adresse Vercel, puis « Sur l'écran d'accueil » (Safari, menu de partage) ou « Installer l'application » (Chrome). Une connexion reste nécessaire : rien n'est disponible hors ligne.
+
 ## Commandes
 
 | Commande | Rôle |
 |---|---|
 | `npm run lint`, `npm run typecheck`, `npm test` | Vérifications. Les tests utilisent un Postgres embarqué, sans réseau |
+| `npm run test:e2e` | Parcours complets dans Chrome, ordinateur et téléphone. Construit l'application et utilise sa propre base en mémoire ; Chrome doit être installé |
 | `npm run db:migrate -- --name nom` | Crée une migration après modification de `prisma/schema.prisma` |
 | `npm run db:local` | Postgres embarqué sur le port 5439, pour travailler sans Neon |
 
@@ -59,4 +75,12 @@ La connexion ne fonctionne pas sur les préversions, dont l'URL change à chaque
 
 - Nom affiché : `src/config/app.ts`
 - Couleurs, rayons, flous, durées, courbes : `src/styles/tokens.css`
-- Photos de fond : fichiers dans `public/scenes/`, à déclarer dans `src/config/scenes.ts`
+- Photos de fond par défaut : fichiers dans `public/scenes/`, à déclarer dans `src/config/scenes.ts`
+- Phrase d'exemple : `src/features/tasks/example.ts`
+- Durées de focus : `src/lib/focus.ts`
+
+## Sécurité et données
+
+- Toute lecture ou écriture passe par `src/server/dal/`, qui vérifie la session et filtre par utilisateur. ESLint refuse l'accès direct à la base ailleurs, et les tests d'intégration vérifient l'isolation entre comptes.
+- L'image de fond est réduite dans le navigateur (2 Mo au plus) puis stockée dans la base, une par compte. Elle ne figure pas dans l'export.
+- Supprimer son compte efface toutes ses données, sans retour possible une fois passées les six secondes d'annulation.

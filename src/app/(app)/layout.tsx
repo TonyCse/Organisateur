@@ -9,12 +9,17 @@ import { Scene } from "@/components/scene";
 import { Shortcuts } from "@/components/shortcuts";
 import { TimezoneSync } from "@/components/timezone-sync";
 import { FocusProvider } from "@/features/focus/focus-provider";
+import { getBackground } from "@/server/dal/background";
 import { getActiveFocus } from "@/server/dal/focus";
 import { getSettings, getTimezone } from "@/server/dal/settings";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   await connection();
-  const [settings, focus] = await Promise.all([getSettings(), getActiveFocus()]);
+  const [settings, focus, background] = await Promise.all([
+    getSettings(),
+    getActiveFocus(),
+    getBackground(),
+  ]);
 
   return (
     <ClockProvider
@@ -30,7 +35,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         >
           Aller au contenu
         </a>
-        <Scene setting={settings.scene} />
+        <Scene setting={settings.scene} background={background} />
         <FocusProvider session={focus}>
           <AppShell>
             <Nav />

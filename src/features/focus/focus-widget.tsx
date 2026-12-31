@@ -57,13 +57,14 @@ export function FocusWidget({ tasks }: { tasks: Task[] }) {
               <button
                 type="button"
                 onClick={() => start(duration, chosen)}
-                aria-label={`Lancer un focus de ${duration} minutes`}
                 className="pressable grid size-32 place-content-center rounded-full hover:bg-hover"
               >
                 <span className="text-4xl font-extralight tabular-nums">
                   {formatCountdown(duration * 60_000)}
                 </span>
-                <span className="font-medium">Lancer</span>
+                <span className="font-medium">
+                  Lancer<span className="sr-only"> un focus de {duration} minutes</span>
+                </span>
               </button>
             </Ring>
           </div>
