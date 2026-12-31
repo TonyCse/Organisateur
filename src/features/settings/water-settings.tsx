@@ -1,9 +1,8 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic } from "react";
 import { Stepper } from "@/components/stepper";
-import { useToast } from "@/components/toast";
-import { save } from "@/lib/save";
+import { useSave } from "@/hooks/use-save";
 import { formatVolume, glassLimits, goalLimits } from "@/lib/water";
 import { saveSettings } from "@/server/actions/settings";
 
@@ -14,15 +13,13 @@ export function WaterSettings(saved: Values) {
     ...current,
     ...patch,
   }));
-  const [, startTransition] = useTransition();
-  const toast = useToast();
+  const save = useSave();
 
   const update = (patch: Partial<Values>) =>
-    startTransition(async () => {
-      change(patch);
-      const result = await save(saveSettings(patch));
-      if (!result.ok) toast({ message: result.error, tone: "error" });
-    });
+    save(
+      () => change(patch),
+      () => saveSettings(patch),
+    );
 
   return (
     <section

@@ -62,9 +62,9 @@
   --duration-move: 500ms;
   --duration-scene: 700ms;
   /* Verre d'eau */
-  --glass-width: 12.5rem;
+  --glass-width: 11.5rem;
   /* Largeur réelle du verre dans son dessin */
-  --glass-column: 8.5rem;
+  --glass-column: 7.75rem;
   --glass-shine: oklch(0.96 0.025 250);
   --glass-shade: oklch(0.2 0.06 262);
   --water-light: oklch(0.76 0.11 244 / 0.8);
@@ -77,6 +77,9 @@
   --water-deep-clear: oklch(0.47 0.13 257 / 0);
   --water-shine-clear: oklch(0.98 0.015 235 / 0);
   --water-stream-clear: oklch(0.85 0.06 240 / 0);
+
+  /* Anneau du focus en plein écran : tient aussi sur un téléphone à l'horizontale */
+  --focus-ring: min(26rem, 80vw, 58dvh);
 
   --nav-item: 3rem;
   /* Hauteur utile d'un écran : fenêtre moins les marges de <main> */

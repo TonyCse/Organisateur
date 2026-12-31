@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import type { ReactNode } from "react";
+import { AppShell } from "@/components/app-shell";
 import { ClockProvider } from "@/components/clock";
 import { KeepFresh } from "@/components/keep-fresh";
 import { Nav } from "@/components/nav";
@@ -7,11 +8,13 @@ import { Providers } from "@/components/providers";
 import { Scene } from "@/components/scene";
 import { Shortcuts } from "@/components/shortcuts";
 import { TimezoneSync } from "@/components/timezone-sync";
+import { FocusProvider } from "@/features/focus/focus-provider";
+import { getActiveFocus } from "@/server/dal/focus";
 import { getSettings, getTimezone } from "@/server/dal/settings";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   await connection();
-  const settings = await getSettings();
+  const [settings, focus] = await Promise.all([getSettings(), getActiveFocus()]);
 
   return (
     <ClockProvider
@@ -28,13 +31,17 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           Aller au contenu
         </a>
         <Scene setting={settings.scene} />
-        <Nav />
-        <main
-          id="contenu"
-          className="px-5 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] md:pt-12 md:ml-64 md:px-10 md:pb-6"
-        >
-          <div className="mx-auto max-w-7xl">{children}</div>
-        </main>
+        <FocusProvider session={focus}>
+          <AppShell>
+            <Nav />
+            <main
+              id="contenu"
+              className="px-5 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] md:pt-12 md:ml-64 md:px-10 md:pb-6"
+            >
+              <div className="mx-auto max-w-[90rem]">{children}</div>
+            </main>
+          </AppShell>
+        </FocusProvider>
         {settings.timezone === null && <TimezoneSync />}
         <KeepFresh />
         <Shortcuts />

@@ -63,3 +63,24 @@ export const CloseIcon = () => (
     <path d="m6 6 12 12M18 6 6 18" />
   </Icon>
 );
+export const CheckIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    aria-hidden
+    className="size-4 scale-50 opacity-0 transition-[scale,opacity] duration-(--duration-press) ease-spring"
+  >
+    <path
+      d="m6 12.5 4 4L18 8"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={3}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+export const GripIcon = () => (
+  <Icon strokeWidth={2.5}>
+    <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />
+  </Icon>
+);

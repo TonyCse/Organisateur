@@ -1,10 +1,10 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic } from "react";
 import { useLocalNow } from "@/components/clock";
 import { useToast } from "@/components/toast";
+import { useSave } from "@/hooks/use-save";
 import { formatDay } from "@/lib/dates";
-import { save } from "@/lib/save";
 import type { NewTask, Task } from "@/lib/tasks";
 import * as actions from "@/server/actions/tasks";
 import type { ActionResult } from "@/server/actions/result";
@@ -33,18 +33,12 @@ function apply(tasks: Task[], change: Change): Task[] {
  */
 export function useTasks(saved: Task[]) {
   const [tasks, change] = useOptimistic(saved, apply);
-  const [, startTransition] = useTransition();
+  const save = useSave();
   const now = useLocalNow();
   const toast = useToast();
 
   const run = (optimistic: Change, request: () => Promise<ActionResult>, onFail?: () => void) =>
-    startTransition(async () => {
-      change(optimistic);
-      const result = await save(request());
-      if (result.ok) return;
-      toast({ message: result.error, tone: "error" });
-      onFail?.();
-    });
+    save(() => change(optimistic), request, onFail);
 
   const restore = (task: Task) =>
     run({ type: "add", tasks: [task] }, () => actions.restoreTask(task.id));

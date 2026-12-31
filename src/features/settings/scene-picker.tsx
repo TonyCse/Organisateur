@@ -1,7 +1,7 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
-import { save } from "@/lib/save";
+import { useOptimistic } from "react";
+import { useSave } from "@/hooks/use-save";
 import type { SceneSetting } from "@/lib/settings-schema";
 import { saveSettings } from "@/server/actions/settings";
 
@@ -15,16 +15,13 @@ const options: readonly { value: SceneSetting; label: string }[] = [
 
 export function ScenePicker({ value }: { value: SceneSetting }) {
   const [selected, setSelected] = useOptimistic(value);
-  const [error, setError] = useState<string | null>(null);
-  const [, startTransition] = useTransition();
+  const save = useSave();
 
   const choose = (scene: SceneSetting) =>
-    startTransition(async () => {
-      setSelected(scene);
-      setError(null);
-      const result = await save(saveSettings({ scene }));
-      if (!result.ok) setError(result.error);
-    });
+    save(
+      () => setSelected(scene),
+      () => saveSettings({ scene }),
+    );
 
   return (
     <fieldset className="glass rounded-panel p-6">
@@ -46,9 +43,6 @@ export function ScenePicker({ value }: { value: SceneSetting }) {
           </label>
         ))}
       </div>
-      <p role="status" className="text-alert not-empty:mt-4">
-        {error}
-      </p>
     </fieldset>
   );
 }

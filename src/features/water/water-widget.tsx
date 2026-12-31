@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic } from "react";
 import { RollingText } from "@/components/rolling-text";
-import { useToast } from "@/components/toast";
-import { save } from "@/lib/save";
+import { useSave } from "@/hooks/use-save";
 import { addGlasses, describeProgress, formatVolume, type Glasses } from "@/lib/water";
 import { addWater } from "@/server/actions/water";
 import { Glass } from "./glass";
@@ -20,22 +19,21 @@ export function WaterWidget({ amountCl: saved, goalCl, glassCl }: Props) {
   const [amount, change] = useOptimistic(saved, (current, glasses: Glasses) =>
     addGlasses(current, glasses, glassCl),
   );
-  const [, startTransition] = useTransition();
-  const toast = useToast();
+  const save = useSave();
 
   const add = (glasses: Glasses) =>
-    startTransition(async () => {
-      change(glasses);
-      const result = await save(addWater(glasses));
-      if (!result.ok) toast({ message: result.error, tone: "error" });
-    });
+    save(
+      () => change(glasses),
+      () => addWater(glasses),
+    );
 
   return (
     <section
       aria-labelledby="eau-titre"
-      className="glass relative grid w-full grid-cols-[var(--glass-column)_minmax(0,1fr)] gap-3 rounded-panel p-4 max-lg:mt-22 sm:gap-4 sm:p-5"
+      className="glass relative grid w-full grid-cols-[var(--glass-column)_minmax(0,1fr)] mt-24 min-h-63 gap-3 rounded-panel p-4 sm:gap-4 sm:p-5"
     >
-      {/* Le verre pose sur le bas de la carte et dépasse par le haut. */}
+      {/* Le verre pose sur le bas de la carte et dépasse par le haut : la marge et la
+          hauteur minimale lui réservent la place, il ne recouvre jamais un voisin. */}
       <div className="relative">
         <div className="pointer-events-none absolute -bottom-4 left-1/2 w-(--glass-width) -translate-x-1/2">
           <Glass level={amount / goalCl} />

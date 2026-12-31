@@ -11,7 +11,7 @@ import { TaskRow } from "./task-row";
 import { TaskSheet } from "./task-sheet";
 import { useTasks } from "./use-tasks";
 
-const EXAMPLE = "relancer Karim à 18h30, sport à 20h, demain envoyer le devis";
+const EXAMPLE = "appeler le vétérinaire à 18h30, sport à 20h, demain envoyer le devis";
 
 type Props = {
   tasks: Task[];
@@ -47,7 +47,7 @@ export function TodayTasks({ tasks: saved, children }: Props) {
     <>
       <Composer ref={composer} onSubmit={add} />
 
-      <div className="grid items-end gap-4 self-end max-lg:max-w-xl lg:max-w-4xl lg:grid-cols-[minmax(0,1fr)_25rem]">
+      <div className="grid items-end gap-4 self-end max-lg:max-w-xl lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[minmax(0,1fr)_24rem_18rem] 2xl:grid-cols-[minmax(0,1fr)_24rem_19rem_15rem]">
         <section aria-labelledby="taches-titre" className="glass w-full rounded-panel p-3 pt-5">
           <div className="mb-3 flex items-baseline justify-between px-3">
             <h2 ref={heading} id="taches-titre" tabIndex={-1} className="text-lg font-medium outline-none">

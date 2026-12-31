@@ -9,7 +9,9 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type RefObject,
 } from "react";
+import { createPortal } from "react-dom";
 import { fadeOut, springs } from "@/lib/motion";
 
 type Toast = {
@@ -30,8 +32,21 @@ export function useToast() {
   return show;
 }
 
+const ToastHostContext = createContext<((host: HTMLElement | null) => void) | null>(null);
+
+/** Un dialogue modal rend le reste inerte : tant qu'il est ouvert, il porte les messages. */
+export function useToastHost(host: RefObject<HTMLElement | null>, active: boolean) {
+  const setHost = useContext(ToastHostContext);
+  useEffect(() => {
+    if (!active) return;
+    setHost?.(host.current);
+    return () => setHost?.(null);
+  }, [active, host, setHost]);
+}
+
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [entries, setEntries] = useState<Entry[]>([]);
+  const [host, setHost] = useState<HTMLElement | null>(null);
   const nextId = useRef(0);
 
   const show = useCallback((toast: Toast) => {
@@ -44,19 +59,33 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   return (
     <ToastContext value={show}>
-      {children}
-      <ol
-        role="status"
-        aria-live="polite"
-        className="pointer-events-none fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 flex flex-col items-center gap-2 md:bottom-6 md:left-64"
-      >
-        <AnimatePresence>
-          {entries.map((entry) => (
-            <ToastItem key={entry.id} entry={entry} onDismiss={dismiss} />
-          ))}
-        </AnimatePresence>
-      </ol>
+      <ToastHostContext value={setHost}>{children}</ToastHostContext>
+      {host ? createPortal(<ToastList entries={entries} onDismiss={dismiss} />, host) : (
+        <ToastList entries={entries} onDismiss={dismiss} />
+      )}
     </ToastContext>
+  );
+}
+
+function ToastList({ entries, onDismiss }: { entries: Entry[]; onDismiss: (id: number) => void }) {
+  const list = useRef<HTMLOListElement>(null);
+  // « popover » place la liste au premier plan, hors du rognage du dialogue.
+  useEffect(() => list.current?.showPopover(), []);
+
+  return (
+    <ol
+      ref={list}
+      popover="manual"
+      role="status"
+      aria-live="polite"
+      className="pointer-events-none fixed inset-x-3 top-auto bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 m-0 flex h-auto w-auto flex-col items-center gap-2 overflow-visible border-0 bg-transparent p-0 text-ink md:bottom-6 md:left-64"
+    >
+      <AnimatePresence>
+        {entries.map((entry) => (
+          <ToastItem key={entry.id} entry={entry} onDismiss={onDismiss} />
+        ))}
+      </AnimatePresence>
+    </ol>
   );
 }
 

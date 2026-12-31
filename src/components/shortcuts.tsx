@@ -17,7 +17,7 @@ export function Shortcuts() {
       const combo = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
       const slash = event.key === "/" && !event.ctrlKey && !event.metaKey && !isTyping(event.target);
       if (!combo && !slash) return;
-      if (document.querySelector("dialog[open]")) return;
+      if (document.querySelector("dialog[open], [aria-modal=true]")) return;
 
       event.preventDefault();
       const composer = document.getElementById(COMPOSER_ID);

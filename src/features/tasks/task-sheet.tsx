@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, type FormEvent } from "react";
-import { CloseIcon } from "@/components/icons";
+import { useRef, type FormEvent } from "react";
+import { Sheet } from "@/components/sheet";
 import { formatTime } from "@/lib/dates";
 import { MAX_TITLE, type Task } from "@/lib/tasks";
 
@@ -19,12 +19,6 @@ const fieldClass =
 
 export function TaskSheet({ task, open, onClose, onSave, onDelete }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const element = dialog.current;
-    if (open && !element?.open) element?.showModal();
-    if (!open && element?.open) element.close();
-  }, [open]);
 
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -45,36 +39,9 @@ export function TaskSheet({ task, open, onClose, onSave, onDelete }: Props) {
   };
 
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="fiche-titre"
-      onClose={onClose}
-      onClick={(event) => {
-        // Le fond du dialogue est la seule zone qui n'est pas un enfant.
-        if (event.target === event.currentTarget) onClose();
-      }}
-      className="sheet m-auto w-full max-w-lg rounded-panel border border-glass-line border-t-glass-edge bg-night text-ink max-md:mb-0 max-md:max-w-none max-md:rounded-b-none"
-    >
+    <Sheet ref={dialog} title="Modifier la tâche" open={open} onClose={onClose}>
       {task && (
-        <form
-          key={task.id}
-          onSubmit={save}
-          className="grid gap-5 p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
-        >
-          <div className="flex items-center justify-between gap-4">
-            <h2 id="fiche-titre" className="text-3xl font-extralight tracking-tight">
-              Modifier la tâche
-            </h2>
-            {/* Premier élément focalisable : le clavier du téléphone reste fermé. */}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Fermer"
-              className="pressable -mr-2 grid size-11 shrink-0 place-items-center rounded-control text-ink-soft hover:bg-hover"
-            >
-              <CloseIcon />
-            </button>
-          </div>
+        <form key={task.id} onSubmit={save} className="grid gap-5">
           <label className="grid gap-2">
             <span className="font-medium text-ink-soft">Intitulé</span>
             <input
@@ -119,7 +86,7 @@ export function TaskSheet({ task, open, onClose, onSave, onDelete }: Props) {
           </div>
         </form>
       )}
-    </dialog>
+    </Sheet>
   );
 }
 
