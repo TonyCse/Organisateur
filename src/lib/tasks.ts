@@ -72,3 +72,25 @@ export function splitToday(tasks: readonly Task[], now: Now) {
     done: visible.filter((task) => task.doneOn !== null),
   };
 }
+
+/** Tout, réparti en quatre groupes. Les tâches faites les plus récentes d'abord. */
+export function groupTasks(tasks: readonly Task[], now: Now) {
+  const open = tasks.filter((task) => task.doneOn === null).sort(compareTasks);
+  return {
+    late: open.filter((task) => isLate(task, now)),
+    upcoming: open.filter((task) => task.date !== null && !isLate(task, now)),
+    undated: open.filter((task) => task.date === null),
+    done: tasks
+      .filter((task) => task.doneOn !== null)
+      .sort((a, b) => (b.doneOn ?? "").localeCompare(a.doneOn ?? "") || compareTasks(b, a)),
+  };
+}
+
+const plain = (text: string) =>
+  text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+/** Chaque mot cherché doit figurer dans l'intitulé, sans égard aux accents ni à l'ordre. */
+export function matchesSearch(title: string, query: string): boolean {
+  const text = plain(title);
+  return plain(query).split(/\s+/).every((word) => text.includes(word));
+}

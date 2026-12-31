@@ -36,6 +36,12 @@ export function localNow(instant: Date | number, timeZone: string): LocalNow {
   };
 }
 
+/** « jeu. » et « 31 » */
+export function formatDayParts(date: CivilDate): { name: string; number: number } {
+  const name = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", weekday: "short" });
+  return { name: name.format(toDbDate(date)), number: Number(date.slice(8)) };
+}
+
 /** « Jeudi 31 décembre » */
 export function formatLongDate(date: CivilDate): string {
   const text = new Intl.DateTimeFormat("fr-FR", {
@@ -67,6 +73,24 @@ export function addDays(date: CivilDate, days: number): CivilDate {
 /** 0 = dimanche */
 export function weekday(date: CivilDate): number {
   return toDbDate(date).getUTCDay();
+}
+
+/** Lundi de la semaine qui contient ce jour. */
+export function weekStart(date: CivilDate): CivilDate {
+  return addDays(date, -((weekday(date) + 6) % 7));
+}
+
+export function weekDays(start: CivilDate): CivilDate[] {
+  return Array.from({ length: 7 }, (_, i) => addDays(start, i));
+}
+
+/** « 28 décembre – 3 janvier », ou « 5 – 11 janvier » dans un même mois */
+export function formatWeek(start: CivilDate): string {
+  const end = addDays(start, 6);
+  const month = (date: CivilDate) =>
+    new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", month: "long" }).format(toDbDate(date));
+  const from = start.slice(0, 7) === end.slice(0, 7) ? "" : ` ${month(start)}`;
+  return `${Number(start.slice(8))}${from} – ${Number(end.slice(8))} ${month(end)}`;
 }
 
 /** Colonnes @db.Date : Prisma les représente par minuit UTC. */

@@ -5,17 +5,20 @@ import type { Ref } from "react";
 import { formatDay, formatTime, type CivilDate } from "@/lib/dates";
 import { fadeOut, springs } from "@/lib/motion";
 import type { Task } from "@/lib/tasks";
+import { TaskCheck } from "./task-check";
 
 type Props = {
   ref?: Ref<HTMLLIElement>;
   task: Task;
   today: CivilDate;
   late: boolean;
+  /** Affiche le jour sous l'intitulé, utile hors de la liste du jour. */
+  showDay?: boolean;
   onToggle: () => void;
   onOpen: () => void;
 };
 
-export function TaskRow({ ref, task, today, late, onToggle, onOpen }: Props) {
+export function TaskRow({ ref, task, today, late, showDay, onToggle, onOpen }: Props) {
   const done = task.doneOn !== null;
 
   return (
@@ -28,25 +31,7 @@ export function TaskRow({ ref, task, today, late, onToggle, onOpen }: Props) {
       transition={springs.move}
       className="flex items-stretch rounded-control hover:bg-hover"
     >
-      <label className="grid w-12 shrink-0 cursor-pointer place-items-center">
-        <span className="sr-only">Fait : {task.title}</span>
-        <input type="checkbox" checked={done} onChange={onToggle} className="peer sr-only" />
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden
-          className="pressable group size-6 rounded-full border-[1.5px] border-ink-muted text-night peer-checked:border-ice peer-checked:bg-ice peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-focus peer-checked:[&>path]:scale-100 peer-checked:[&>path]:opacity-100"
-        >
-          <path
-            d="m7 12.500 3.500 3.500L17 9"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.4}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="origin-center scale-50 opacity-0 transition-[scale,opacity] duration-(--duration-press) ease-spring"
-          />
-        </svg>
-      </label>
+      <TaskCheck task={task} onToggle={onToggle} className="w-12 shrink-0" />
       <button
         type="button"
         onClick={onOpen}
@@ -62,10 +47,17 @@ export function TaskRow({ ref, task, today, late, onToggle, onOpen }: Props) {
           >
             {task.title}
           </motion.span>
-          {late && (
+          {late ? (
             <span className="block text-sm text-alert">
               En retard{task.date !== today && ` · ${formatDay(task.date, today)}`}
             </span>
+          ) : (
+            showDay &&
+            task.date !== null && (
+              <span className="block text-sm text-ink-soft first-letter:uppercase">
+                {formatDay(task.date, today)}
+              </span>
+            )
           )}
         </span>
         {task.timeMin !== null && (

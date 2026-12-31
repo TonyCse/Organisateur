@@ -24,15 +24,16 @@ export type ComposerHandle = { fill: (text: string) => void };
 
 type Props = {
   ref: Ref<ComposerHandle>;
+  initialText?: string;
   onSubmit: (tasks: NewTask[], onFail: () => void) => void;
 };
 
 const newIds = () => Array.from({ length: MAX_TASKS_AT_ONCE }, () => crypto.randomUUID());
 
-export function Composer({ ref, onSubmit }: Props) {
+export function Composer({ ref, initialText = "", onSubmit }: Props) {
   const { instant, timezone, date: today } = useClock();
   const toast = useToast();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   // Chaque étiquette porte déjà l'identifiant de sa future tâche : c'est lui
   // qui relie les deux positions pendant le vol.
   const [ids, setIds] = useState(newIds);

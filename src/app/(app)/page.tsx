@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Greeting } from "@/components/greeting";
 import { FocusWidget } from "@/features/focus/focus-widget";
 import { HabitsWidget } from "@/features/habits/habits-widget";
+import { EXAMPLE } from "@/features/tasks/example";
 import { TodayTasks } from "@/features/tasks/today-tasks";
 import { listHabits } from "@/server/dal/habits";
 import { getSettings } from "@/server/dal/settings";
@@ -11,8 +12,9 @@ import { getTodayWater } from "@/server/dal/water";
 
 export const metadata: Metadata = { title: "Aujourd'hui" };
 
-export default async function TodayPage() {
-  const [settings, tasks, amountCl, habits] = await Promise.all([
+export default async function TodayPage({ searchParams }: PageProps<"/">) {
+  const [{ essai }, settings, tasks, amountCl, habits] = await Promise.all([
+    searchParams,
     getSettings(),
     listTodayTasks(),
     getTodayWater(),
@@ -23,7 +25,7 @@ export default async function TodayPage() {
       <div className="mb-2">
         <Greeting firstName={settings.firstName} />
       </div>
-      <TodayTasks tasks={tasks}>
+      <TodayTasks tasks={tasks} initialText={essai ? EXAMPLE : undefined}>
         <WaterWidget
           amountCl={amountCl}
           goalCl={settings.waterGoalCl}

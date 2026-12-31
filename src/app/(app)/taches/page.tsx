@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import { PageTitle } from "@/components/page-title";
-import { requireUser } from "@/server/dal/session";
+import { AllTasks } from "@/features/tasks/all-tasks";
+import { listAllTasks } from "@/server/dal/tasks";
 
 export const metadata: Metadata = { title: "Toutes les tâches" };
 
 export default async function TasksPage() {
-  await requireUser();
-  return <PageTitle>Toutes les tâches</PageTitle>;
+  return (
+    <div className="grid max-w-3xl gap-6">
+      <PageTitle>Toutes les tâches</PageTitle>
+      <AllTasks tasks={await listAllTasks()} />
+    </div>
+  );
 }

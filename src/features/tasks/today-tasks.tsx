@@ -1,33 +1,31 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useRef, useState, type ReactNode, type Ref } from "react";
+import { useRef, type ReactNode, type Ref } from "react";
 import { useLocalNow } from "@/components/clock";
 import { formatTime } from "@/lib/dates";
 import { springs } from "@/lib/motion";
 import { splitToday, type Task } from "@/lib/tasks";
 import { Composer, type ComposerHandle } from "./composer";
 import { TaskRow } from "./task-row";
-import { TaskSheet } from "./task-sheet";
+import { EXAMPLE } from "./example";
+import { useTaskSheet } from "./use-task-sheet";
 import { useTasks } from "./use-tasks";
-
-const EXAMPLE = "appeler le vétérinaire à 18h30, sport à 20h, demain envoyer le devis";
 
 type Props = {
   tasks: Task[];
+  /** Phrase déjà saisie à l'arrivée. */
+  initialText?: string;
   /** Autres widgets, posés à côté de la liste. */
   children?: ReactNode;
 };
 
-export function TodayTasks({ tasks: saved, children }: Props) {
+export function TodayTasks({ tasks: saved, initialText, children }: Props) {
   const { tasks, add, toggle, edit, remove } = useTasks(saved);
   const now = useLocalNow();
   const composer = useRef<ComposerHandle>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const [sheet, setSheet] = useState<{ task: Task | null; open: boolean }>({
-    task: null,
-    open: false,
-  });
+  const { openSheet, sheet } = useTaskSheet({ edit, remove }, () => heading.current?.focus());
 
   const { late, next, done } = splitToday(tasks, now);
   const total = late.length + next.length + done.length;
@@ -39,13 +37,13 @@ export function TodayTasks({ tasks: saved, children }: Props) {
       today={now.date}
       late={late.includes(task)}
       onToggle={() => toggle(task)}
-      onOpen={() => setSheet({ task, open: true })}
+      onOpen={() => openSheet(task)}
     />
   );
 
   return (
     <>
-      <Composer ref={composer} onSubmit={add} />
+      <Composer ref={composer} initialText={initialText} onSubmit={add} />
 
       <div className="grid items-end gap-4 self-end max-lg:max-w-xl lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[minmax(0,1fr)_24rem_18rem] 2xl:grid-cols-[minmax(0,1fr)_24rem_19rem_15rem]">
         <section aria-labelledby="taches-titre" className="glass w-full rounded-panel p-3 pt-5">
@@ -87,17 +85,7 @@ export function TodayTasks({ tasks: saved, children }: Props) {
         {children}
       </div>
 
-      <TaskSheet
-        task={sheet.task}
-        open={sheet.open}
-        onClose={() => setSheet((current) => ({ ...current, open: false }))}
-        onSave={edit}
-        onDelete={(task) => {
-          remove(task);
-          // La ligne d'origine disparaît : le focus revient à la liste.
-          heading.current?.focus();
-        }}
-      />
+      {sheet}
     </>
   );
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { fromDbDate, localNow, toDbDate } from "@/lib/dates";
+import { addDays, fromDbDate, localNow, toDbDate, type CivilDate } from "@/lib/dates";
 import { belongsToToday, type NewTask, type Task, type TaskPatch } from "@/lib/tasks";
 import { db } from "@/server/db";
 import { requireUser } from "./session";
@@ -15,6 +15,14 @@ const select = {
   doneAt: true,
   position: true,
 } as const;
+
+type Row = Omit<Task, "date" | "doneOn"> & { date: Date | null; doneAt: Date | null };
+
+const toTask = ({ doneAt, date, ...row }: Row, timezone: string): Task => ({
+  ...row,
+  date: date && fromDbDate(date),
+  doneOn: doneAt && localNow(doneAt, timezone).date,
+});
 
 /** Tâches du jour, plus celles en retard. */
 export async function listTodayTasks(): Promise<Task[]> {
@@ -37,13 +45,29 @@ export async function listTodayTasks(): Promise<Task[]> {
     select,
   });
 
-  return rows
-    .map(({ doneAt, date, ...row }) => ({
-      ...row,
-      date: date && fromDbDate(date),
-      doneOn: doneAt && localNow(doneAt, timezone).date,
-    }))
-    .filter((task) => belongsToToday(task, today));
+  return rows.map((row) => toTask(row, timezone)).filter((task) => belongsToToday(task, today));
+}
+
+/** Tâches des sept jours à partir de `start`. */
+export async function listWeekTasks(start: CivilDate): Promise<Task[]> {
+  const user = await requireUser();
+  const timezone = await getTimezone();
+  const rows = await db.task.findMany({
+    where: {
+      userId: user.id,
+      deletedAt: null,
+      date: { gte: toDbDate(start), lt: toDbDate(addDays(start, 7)) },
+    },
+    select,
+  });
+  return rows.map((row) => toTask(row, timezone));
+}
+
+export async function listAllTasks(): Promise<Task[]> {
+  const user = await requireUser();
+  const timezone = await getTimezone();
+  const rows = await db.task.findMany({ where: { userId: user.id, deletedAt: null }, select });
+  return rows.map((row) => toTask(row, timezone));
 }
 
 export async function createTasks(tasks: NewTask[]): Promise<void> {

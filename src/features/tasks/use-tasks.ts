@@ -4,7 +4,7 @@ import { useOptimistic } from "react";
 import { useLocalNow } from "@/components/clock";
 import { useToast } from "@/components/toast";
 import { useSave } from "@/hooks/use-save";
-import { formatDay } from "@/lib/dates";
+import { formatDay, type CivilDate } from "@/lib/dates";
 import type { NewTask, Task } from "@/lib/tasks";
 import * as actions from "@/server/actions/tasks";
 import type { ActionResult } from "@/server/actions/result";
@@ -77,6 +77,12 @@ export function useTasks(saved: Task[]) {
       if (patch.date !== task.date) {
         toast({ message: `${patch.title} : ${formatDay(patch.date, now.date)}` });
       }
+    },
+    move(task: Task, date: CivilDate) {
+      if (task.date === date) return;
+      run({ type: "patch", id: task.id, patch: { date } }, () =>
+        actions.updateTask({ id: task.id, date }),
+      );
     },
     remove(task: Task) {
       run({ type: "remove", id: task.id }, () => actions.deleteTask(task.id));

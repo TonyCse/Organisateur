@@ -37,6 +37,8 @@ describe("isolation entre utilisateurs", () => {
 
     session.user = bob;
     expect(await dal.listTodayTasks()).toEqual([]);
+    expect(await dal.listWeekTasks("2027-01-04")).toEqual([]);
+    expect(await dal.listAllTasks()).toEqual([]);
     expect(await dal.updateTask({ id: secret.id, title: "Piraté", done: true })).toBe(false);
     expect(await dal.deleteTask(secret.id)).toBe(false);
 
@@ -114,4 +116,29 @@ it("supprime, restaure, puis purge après un jour", async () => {
   await dal.deleteTask(b.id);
   expect(await dal.restoreTask(a.id)).toBe(false);
   expect(await dal.restoreTask(b.id)).toBe(true);
+});
+
+describe("semaine et liste complète", () => {
+  it("la semaine s'arrête au dimanche, la liste complète contient tout sauf les supprimées", async () => {
+    const removed = task("Supprimée");
+    await dal.createTasks([
+      task("Dimanche d'avant", "2027-01-03"),
+      task("Lundi", "2027-01-04"),
+      task("Dimanche", "2027-01-10"),
+      task("Lundi d'après", "2027-01-11"),
+      task("Sans date", null),
+      removed,
+    ]);
+    await dal.deleteTask(removed.id);
+
+    const week = await dal.listWeekTasks("2027-01-04");
+    expect(week.map((t) => t.title).sort()).toEqual(["Dimanche", "Lundi"]);
+    expect(await dal.listAllTasks()).toHaveLength(5);
+  });
+
+  it("refuse les visiteurs non connectés", async () => {
+    session.user = null;
+    await expect(dal.listWeekTasks("2027-01-04")).rejects.toThrow();
+    await expect(dal.listAllTasks()).rejects.toThrow();
+  });
 });
