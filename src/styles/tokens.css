@@ -62,9 +62,9 @@
   --duration-move: 500ms;
   --duration-scene: 700ms;
   /* Verre d'eau */
-  --glass-width: 11.5rem;
+  --glass-width: 8.75rem;
   /* Largeur réelle du verre dans son dessin */
-  --glass-column: 7.75rem;
+  --glass-column: 6rem;
   --glass-shine: oklch(0.96 0.025 250);
   --glass-shade: oklch(0.2 0.06 262);
   --water-light: oklch(0.76 0.11 244 / 0.8);

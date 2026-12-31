@@ -1,4 +1,4 @@
-import { BASE_Y, CENTER_X, FLOOR_Y, innerRadius, levelToY, TILT, VIEW } from "./geometry";
+import { BASE_Y, CENTER_X, FLOOR_Y, innerRadius, levelToY, RIM_Y, TILT, VIEW } from "./geometry";
 import { COLUMNS, type Water } from "./simulation";
 
 /** Couleurs lues dans les tokens CSS, une fois par montage. */
@@ -165,7 +165,7 @@ function drawStreams(ctx: Ctx, water: Water, colors: Palette, surface: number) {
       ctx.lineTo(side(to, offset), to);
     };
 
-    const fade = ctx.createLinearGradient(0, 0, 0, 90);
+    const fade = ctx.createLinearGradient(0, 0, 0, RIM_Y);
     fade.addColorStop(0, colors.streamClear);
     fade.addColorStop(1, colors.stream);
     ctx.fillStyle = fade;
@@ -176,7 +176,7 @@ function drawStreams(ctx: Ctx, water: Water, colors: Palette, surface: number) {
     ctx.closePath();
     ctx.fill();
 
-    const shine = ctx.createLinearGradient(0, 0, 0, 90);
+    const shine = ctx.createLinearGradient(0, 0, 0, RIM_Y);
     shine.addColorStop(0, colors.shineClear);
     shine.addColorStop(1, colors.shine);
     ctx.strokeStyle = shine;

@@ -30,12 +30,11 @@ export function WaterWidget({ amountCl: saved, goalCl, glassCl }: Props) {
   return (
     <section
       aria-labelledby="eau-titre"
-      className="glass relative grid w-full grid-cols-[var(--glass-column)_minmax(0,1fr)] mt-24 min-h-63 gap-3 rounded-panel p-4 sm:gap-4 sm:p-5"
+      className="glass relative grid w-full grid-cols-[var(--glass-column)_minmax(0,1fr)] min-h-72 gap-3 rounded-panel p-4 sm:gap-4 sm:p-5"
     >
-      {/* Le verre pose sur le bas de la carte et dépasse par le haut : la marge et la
-          hauteur minimale lui réservent la place, il ne recouvre jamais un voisin. */}
+      {/* Le dessin, filet d'eau compris, tient dans la hauteur minimale de la carte. */}
       <div className="relative">
-        <div className="pointer-events-none absolute -bottom-4 left-1/2 w-(--glass-width) -translate-x-1/2">
+        <div className="pointer-events-none absolute -bottom-3 left-1/2 sm:-bottom-4 w-(--glass-width) -translate-x-1/2">
           <Glass level={amount / goalCl} />
         </div>
       </div>
