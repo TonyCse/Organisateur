@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, type ReactNode, type Ref } from "react";
 import { useLocalNow } from "@/components/clock";
+import { useOverflows } from "@/hooks/use-overflows";
 import { formatTime } from "@/lib/dates";
 import { springs } from "@/lib/motion";
 import { splitToday, type Task } from "@/lib/tasks";
@@ -25,6 +26,8 @@ export function TodayTasks({ tasks: saved, initialText, children }: Props) {
   const now = useLocalNow();
   const composer = useRef<ComposerHandle>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const overflows = useOverflows(list);
   const { openSheet, sheet } = useTaskSheet({ edit, remove }, () => heading.current?.focus());
 
   const { late, next, done } = splitToday(tasks, now);
@@ -45,8 +48,8 @@ export function TodayTasks({ tasks: saved, initialText, children }: Props) {
     <>
       <Composer ref={composer} initialText={initialText} onSubmit={add} />
 
-      <div className="grid items-end gap-4 self-end max-lg:max-w-xl lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[minmax(0,1fr)_24rem_18rem] 2xl:grid-cols-[minmax(0,1fr)_24rem_19rem_15rem]">
-        <section aria-labelledby="taches-titre" className="glass w-full rounded-panel p-3 pt-5">
+      <div className="grid gap-4 self-end max-lg:max-w-xl lg:auto-rows-(--card-height) lg:grid-cols-[minmax(0,1fr)_23rem] 2xl:grid-cols-[minmax(0,1fr)_23rem_17rem_14.5rem]">
+        <section aria-labelledby="taches-titre" className="glass flex min-h-(--card-height) w-full min-w-0 flex-col rounded-panel p-3 pt-5 lg:min-h-0">
           <div className="mb-3 flex items-baseline justify-between px-3">
             <h2 ref={heading} id="taches-titre" tabIndex={-1} className="text-lg font-medium outline-none">
               Tâches du jour
@@ -70,16 +73,23 @@ export function TodayTasks({ tasks: saved, initialText, children }: Props) {
               </button>
             </div>
           ) : (
-            <ul className="relative">
-              <AnimatePresence initial={false} mode="popLayout">
-                {late.map(row)}
-                {(late.length > 0 || next.length > 0) && (
-                  <NowLine key="maintenant" minutes={now.minutes} />
-                )}
-                {next.map(row)}
-                {done.map(row)}
-              </AnimatePresence>
-            </ul>
+            <motion.div
+              ref={list}
+              layoutScroll
+              // Rogné seulement si besoin : une tâche ajoutée doit pouvoir voler jusqu'à la liste.
+              className={`min-h-0 flex-1 ${overflows ? "lg:overflow-y-auto" : ""}`}
+            >
+              <ul className="relative">
+                <AnimatePresence initial={false} mode="popLayout">
+                  {late.map(row)}
+                  {(late.length > 0 || next.length > 0) && (
+                    <NowLine key="maintenant" minutes={now.minutes} />
+                  )}
+                  {next.map(row)}
+                  {done.map(row)}
+                </AnimatePresence>
+              </ul>
+            </motion.div>
           )}
         </section>
         {children}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useOptimistic } from "react";
+import { ChoiceGroup } from "@/components/choice-group";
 import { useSave } from "@/hooks/use-save";
 import type { SceneSetting } from "@/lib/settings-schema";
 import { saveSettings } from "@/server/actions/settings";
@@ -24,25 +25,12 @@ export function ScenePicker({ value }: { value: SceneSetting }) {
     );
 
   return (
-    <fieldset className="glass rounded-panel p-6">
-      <legend className="float-left mb-4 w-full text-lg font-medium">Ambiance</legend>
-      <div className="clear-both flex flex-wrap gap-2">
-        {options.map((option) => (
-          <label
-            key={option.value}
-            className="pressable flex h-11 cursor-pointer items-center rounded-control border border-glass-line px-4 text-ink-soft hover:bg-hover has-checked:bg-selected has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-focus"
-          >
-            <input
-              type="radio"
-              name="scene"
-              className="sr-only"
-              checked={selected === option.value}
-              onChange={() => choose(option.value)}
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <ChoiceGroup
+      legend="Ambiance"
+      name="scene"
+      options={options}
+      value={selected}
+      onChange={choose}
+    />
   );
 }

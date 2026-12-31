@@ -5,7 +5,7 @@ Organisateur personnel : Next.js, Prisma, PostgreSQL (Neon), Auth.js.
 - **Aujourd'hui** : une phrase devient des tâches, plus l'eau, les rituels et le focus.
 - **Semaine** : sept colonnes, une tâche se glisse d'un jour à l'autre (appui long au doigt, Espace puis flèches au clavier).
 - **Toutes les tâches** : recherche instantanée, en retard, à venir, sans date, faites.
-- **Réglages** : prénom, fuseau, ambiance, image de fond, eau, export, suppression du compte.
+- **Réglages** : apparence claire ou sombre, prénom, fuseau, ambiance, image de fond, eau, export, suppression du compte.
 
 `/` ou Ctrl+K place le curseur dans la saisie depuis n'importe quel écran.
 
@@ -76,6 +76,7 @@ Ouvre l'adresse Vercel, puis « Sur l'écran d'accueil » (Safari, menu de parta
 - Nom affiché : `src/config/app.ts`
 - Couleurs, rayons, flous, durées, courbes : `src/styles/tokens.css`
 - Photos de fond par défaut : fichiers dans `public/scenes/`, à déclarer dans `src/config/scenes.ts`
+- Verre liquide : courbure dans `src/lib/lens.ts`, flou et reflets dans `src/styles/tokens.css`. La courbure du fond n'existe que dans Chrome, Edge et les navigateurs Chromium ; Safari et Firefox gardent le flou, les reflets et l'ombre
 - Phrase d'exemple : `src/features/tasks/example.ts`
 - Durées de focus : `src/lib/focus.ts`
 

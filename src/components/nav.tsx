@@ -21,7 +21,7 @@ export function Nav() {
   return (
     <nav
       aria-label="Navigation principale"
-      className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 rounded-panel p-1.5 md:inset-x-auto md:inset-y-4 md:left-4 md:w-60 md:p-4"
+      className="glass fixed inset-x-3 max-md:[--color-glass:var(--color-pill)] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 rounded-panel p-1.5 md:inset-x-auto md:inset-y-4 md:left-4 md:w-60 md:p-4"
     >
       <p className="mb-8 hidden px-3 pt-2 text-lg font-medium tracking-tight md:block">
         {app.name}

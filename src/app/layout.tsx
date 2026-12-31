@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk } from "next/font/google";
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
+import { LiquidGlass } from "@/components/liquid-glass";
 import { app } from "@/config/app";
+import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({
@@ -17,16 +20,32 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = {
-  viewportFit: "cover",
-  colorScheme: "dark",
-  themeColor: app.themeColor,
-};
+const themeColors = { light: app.themeColorLight, dark: app.themeColor };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+const getTheme = async () => parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+
+export async function generateViewport(): Promise<Viewport> {
+  const theme = await getTheme();
+  return {
+    viewportFit: "cover",
+    colorScheme: theme === "system" ? "light dark" : theme,
+    themeColor:
+      theme === "system"
+        ? [
+            { media: "(prefers-color-scheme: light)", color: themeColors.light },
+            { media: "(prefers-color-scheme: dark)", color: themeColors.dark },
+          ]
+        : themeColors[theme],
+  };
+}
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr" className={hanken.variable}>
-      <body className="font-sans antialiased">{children}</body>
+    <html lang="fr" data-theme={await getTheme()} className={hanken.variable}>
+      <body className="font-sans antialiased">
+        {children}
+        <LiquidGlass />
+      </body>
     </html>
   );
 }

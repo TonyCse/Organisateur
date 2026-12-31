@@ -19,7 +19,7 @@ export function FocusWidget({ tasks }: { tasks: Task[] }) {
   return (
     <section
       aria-labelledby="focus-titre"
-      className="glass flex w-full flex-col items-center rounded-panel p-5"
+      className="glass flex min-h-(--card-height) w-full flex-col items-center rounded-panel p-5"
     >
       <div className="mb-4 flex w-full items-center justify-between gap-2">
         <h2 id="focus-titre" className="text-lg font-medium">

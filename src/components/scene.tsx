@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import { useLocalNow } from "@/components/clock";
 import { layers } from "@/components/landscape";
 import { sceneAt, scenePhotos, type SceneId } from "@/config/scenes";
@@ -57,7 +58,7 @@ function Custom({ url, veil }: Background) {
     <>
       {/* Déjà réduite, et privée : l'optimiseur d'images n'y a pas accès. */}
       <Image src={url} alt="" fill preload unoptimized className="object-cover" />
-      <div className="absolute inset-0 bg-night" style={{ opacity: veil }} />
+      <div className="absolute inset-0 photo-veil" style={{ "--veil": veil } as CSSProperties} />
     </>
   );
 }

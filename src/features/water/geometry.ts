@@ -1,17 +1,17 @@
 /** Repère commun au verre (SVG) et à l'eau (canvas). */
-export const VIEW = { width: 200, height: 400 } as const;
+export const VIEW = { width: 200, height: 236 } as const;
 
 export const CENTER_X = 100;
 /** Bord supérieur du verre. Au-dessus : la place du filet d'eau. */
 export const RIM_Y = 40;
 /** Fond intérieur, puis dessous du verre : l'écart fait l'épaisseur du culot. */
-export const FLOOR_Y = 352;
-export const BASE_Y = 380;
+export const FLOOR_Y = 198;
+export const BASE_Y = 218;
 /** Surface de l'eau à 100 % : un peu sous le bord, pour laisser vivre les vagues. */
-export const FULL_Y = 61;
+export const FULL_Y = 58;
 
 const RIM_RADIUS = 68;
-const BASE_RADIUS = 51;
+const BASE_RADIUS = 55;
 const WALL = 4;
 /** Aplatissement des ellipses : le verre est vu légèrement d'en haut. */
 export const TILT = 0.13;

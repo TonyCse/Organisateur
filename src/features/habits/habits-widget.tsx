@@ -17,7 +17,7 @@ export function HabitsWidget({ habits: saved }: { habits: Habit[] }) {
   const active = store.habits.filter((habit) => !habit.archived);
 
   return (
-    <section aria-labelledby="rituels-titre" className="glass w-full rounded-panel p-5">
+    <section aria-labelledby="rituels-titre" className="glass flex min-h-(--card-height) w-full min-w-0 flex-col rounded-panel p-5 lg:min-h-0">
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <h2 id="rituels-titre" className="text-lg font-medium">
           Rituels
@@ -45,7 +45,7 @@ export function HabitsWidget({ habits: saved }: { habits: Habit[] }) {
           </button>
         </div>
       ) : (
-        <ul>
+        <ul className="@container -mr-2 min-h-0 flex-1 pr-2 lg:overflow-y-auto">
           {active.map((habit) => (
             <HabitRow key={habit.id} habit={habit} onCheck={() => store.check(habit)} />
           ))}
@@ -66,12 +66,12 @@ function HabitRow({ habit, onCheck }: { habit: Habit; onCheck: () => void }) {
   const kept = week.filter((day) => habit.days.includes(day)).length;
 
   return (
-    <li className="flex min-h-11 items-center justify-between gap-3">
+    <li className="flex min-h-11 items-center justify-between gap-x-3 @max-[16rem]:flex-col @max-[16rem]:items-stretch @max-[16rem]:pb-1">
       <span className="min-w-0 truncate" title={habit.title}>
         {habit.title}
         <span className="sr-only">, {kept} jours sur les 7 derniers</span>
       </span>
-      <span className="flex shrink-0 items-center gap-1">
+      <span className="flex shrink-0 items-center gap-1 @max-[16rem]:justify-between">
         {past.map((day) => (
           <span
             key={day}

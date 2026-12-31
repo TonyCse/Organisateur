@@ -1,35 +1,42 @@
-/* Toutes les valeurs de design. Aucun composant ne les écrit en dur. */
+/* Toutes les valeurs de design. Aucun composant ne les écrit en dur.
+   light-dark(clair, sombre) : le mode vient de `color-scheme`, posé dans globals.css. */
 @theme {
-  /* Textes : blancs froids */
-  --color-ink: oklch(0.98 0.008 240);
-  --color-ink-soft: oklch(0.88 0.02 240);
-  --color-ink-muted: oklch(0.8 0.028 240);
+  /* Textes : bleu nuit en clair, blancs froids en sombre */
+  --color-ink: light-dark(oklch(0.25 0.05 262), oklch(0.98 0.008 240));
+  --color-ink-soft: light-dark(oklch(0.36 0.045 260), oklch(0.88 0.02 240));
+  --color-ink-muted: light-dark(oklch(0.41 0.04 258), oklch(0.8 0.028 240));
 
   /* Bleus */
-  --color-night: oklch(0.18 0.05 266);
-  --color-ice: oklch(0.86 0.06 232);
-  --color-focus: oklch(0.88 0.08 225);
+  --color-night: light-dark(oklch(0.97 0.012 245), oklch(0.18 0.05 266));
+  --color-ice: light-dark(oklch(0.47 0.11 245), oklch(0.86 0.06 232));
+  --color-focus: light-dark(oklch(0.48 0.14 250), oklch(0.88 0.08 225));
 
   /* Seule couleur chaude : réservée au moment présent */
-  --color-now: oklch(0.85 0.09 85);
+  --color-now: light-dark(oklch(0.42 0.088 70), oklch(0.85 0.09 85));
 
   /* Erreur : reste froide pour ne pas concurrencer le doré */
-  --color-alert: oklch(0.85 0.08 350);
+  --color-alert: light-dark(oklch(0.43 0.15 0), oklch(0.85 0.08 350));
 
   /* Verre */
-  --color-glass: oklch(0.28 0.075 265 / 0.6);
-  --color-glass-line: oklch(0.92 0.035 262 / 0.22);
-  --color-glass-edge: oklch(0.97 0.02 262 / 0.55);
-  --color-pill: oklch(0.25 0.06 265 / 0.8);
-  --color-pill-strong: oklch(0.44 0.085 265 / 0.92);
-  --color-hover: oklch(0.95 0.02 240 / 0.08);
-  --color-selected: oklch(0.95 0.02 240 / 0.15);
+  --color-glass: light-dark(oklch(0.985 0.008 245 / 0.5), oklch(0.28 0.075 265 / 0.5));
+  --color-glass-line: light-dark(oklch(0.42 0.05 260 / 0.2), oklch(0.92 0.035 262 / 0.22));
+  --color-glass-edge: light-dark(oklch(1 0 0 / 0.9), oklch(0.97 0.02 262 / 0.55));
+  --color-pill: light-dark(oklch(0.99 0.006 245 / 0.72), oklch(0.25 0.06 265 / 0.8));
+  --color-pill-strong: light-dark(oklch(1 0 0 / 0.92), oklch(0.44 0.085 265 / 0.92));
+  --color-hover: light-dark(oklch(0.35 0.06 260 / 0.07), oklch(0.95 0.02 240 / 0.08));
+  --color-selected: light-dark(oklch(0.35 0.06 260 / 0.13), oklch(0.95 0.02 240 / 0.15));
 
   --radius-control: 14px;
   --radius-card: 20px;
   --radius-panel: 24px;
 
-  --blur-glass: 22px;
+  --blur-glass: 3px;
+  /* Relief du verre : filet de lumière en haut à gauche, son retour en bas à droite, ombre portée */
+  --shadow-glass:
+    inset 1.5px 1.5px 1px -1px light-dark(oklch(1 0 0), oklch(1 0 0 / 0.6)),
+    inset -1.5px -1.5px 1px -1px light-dark(oklch(1 0 0 / 0.9), oklch(1 0 0 / 0.32)),
+    inset 0 0 18px light-dark(oklch(1 0 0 / 0.5), oklch(0.85 0.06 250 / 0.09)),
+    0 10px 30px -8px light-dark(oklch(0.4 0.06 260 / 0.22), oklch(0.08 0.03 262 / 0.45));
 
   --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
   --text-display: clamp(2.75rem, 1.6rem + 5vw, 6rem);
@@ -62,11 +69,11 @@
   --duration-move: 500ms;
   --duration-scene: 700ms;
   /* Verre d'eau */
-  --glass-width: 8.75rem;
+  --glass-width: 10.5rem;
   /* Largeur réelle du verre dans son dessin */
-  --glass-column: 6rem;
-  --glass-shine: oklch(0.96 0.025 250);
-  --glass-shade: oklch(0.2 0.06 262);
+  --glass-column: 7.15rem;
+  --glass-shine: light-dark(oklch(0.55 0.06 250), oklch(0.96 0.025 250));
+  --glass-shade: light-dark(oklch(0.75 0.05 250), oklch(0.2 0.06 262));
   --water-light: oklch(0.76 0.11 244 / 0.8);
   --water-body: oklch(0.64 0.135 250 / 0.82);
   --water-deep: oklch(0.47 0.13 257 / 0.88);
@@ -81,72 +88,77 @@
   /* Anneau du focus en plein écran : tient aussi sur un téléphone à l'horizontale */
   --focus-ring: min(26rem, 80vw, 58dvh);
 
+  /* Hauteur commune des cartes de l'accueil */
+  --card-height: 18.5rem;
+
   --nav-item: 3rem;
   /* Hauteur utile d'un écran : fenêtre moins les marges de <main> */
   --page-height: calc(100dvh - 9.5rem - env(safe-area-inset-bottom));
-  --color-backdrop: oklch(0.12 0.03 260 / 0.6);
+  --color-backdrop: light-dark(oklch(0.5 0.05 255 / 0.4), oklch(0.12 0.03 260 / 0.6));
 
   /* Voile entre le paysage et l'interface, pour garder le contraste AA */
   --scene-veil: linear-gradient(
     to bottom,
-    oklch(0.2 0.06 266 / 0.3),
-    oklch(0.2 0.06 266 / 0.12) 45%,
-    oklch(0.18 0.05 266 / 0.35)
+    light-dark(oklch(0.97 0.01 245 / 0.35), oklch(0.2 0.06 266 / 0.3)),
+    light-dark(oklch(0.97 0.01 245 / 0.12), oklch(0.2 0.06 266 / 0.12)) 45%,
+    light-dark(oklch(0.97 0.01 245 / 0.3), oklch(0.18 0.05 266 / 0.35))
   );
+  /* Teinte qui assombrit l'image de fond choisie par l'utilisateur */
+  --photo-veil: oklch(0.18 0.05 266);
 }
 
 /* Paysages de remplacement : ciel, montagnes, nappe de brume, sapins */
 [data-scene="dawn"] {
-  --sky: linear-gradient(to bottom, oklch(0.36 0.085 268), oklch(0.49 0.085 264) 35%, oklch(0.58 0.07 258) 60%);
-  --far: oklch(0.4 0.075 264);
-  --far-foot: oklch(0.6 0.075 262);
-  --mid: oklch(0.31 0.07 266);
-  --mid-foot: oklch(0.6 0.075 262);
-  --fog: linear-gradient(to bottom, transparent, oklch(0.6 0.075 262 / 0.85) 50%, oklch(0.6 0.075 262 / 0.55));
-  --firs-far: oklch(0.4 0.075 262);
-  --firs-far-foot: oklch(0.4 0.075 262 / 0);
-  --firs-near: oklch(0.19 0.055 266);
-  --firs-near-foot: oklch(0.19 0.055 266 / 0.9);
-  --mist: oklch(0.6 0.075 262 / 0.5);
+  --sky: linear-gradient(to bottom, light-dark(oklch(0.83 0.046 300), oklch(0.36 0.085 268)), light-dark(oklch(0.9 0.032 300), oklch(0.49 0.085 264)) 35%, light-dark(oklch(0.95 0.018 300), oklch(0.58 0.07 258)) 60%);
+  --far: light-dark(oklch(0.82 0.035 300), oklch(0.4 0.075 264));
+  --far-foot: light-dark(oklch(0.955 0.012 300), oklch(0.6 0.075 262));
+  --mid: light-dark(oklch(0.74 0.04 300), oklch(0.31 0.07 266));
+  --mid-foot: light-dark(oklch(0.955 0.012 300), oklch(0.6 0.075 262));
+  --fog: linear-gradient(to bottom, transparent, light-dark(oklch(0.955 0.012 300 / 0.9), oklch(0.6 0.075 262 / 0.85)) 50%, light-dark(oklch(0.955 0.012 300 / 0.6), oklch(0.6 0.075 262 / 0.55)));
+  --firs-far: light-dark(oklch(0.8 0.032 300), oklch(0.4 0.075 262));
+  --firs-far-foot: light-dark(oklch(0.8 0.032 300 / 0), oklch(0.4 0.075 262 / 0));
+  --firs-near: light-dark(oklch(0.6 0.042 300), oklch(0.19 0.055 266));
+  --firs-near-foot: light-dark(oklch(0.66 0.039 300 / 0.9), oklch(0.19 0.055 266 / 0.9));
+  --mist: light-dark(oklch(0.97 0.009 300 / 0.6), oklch(0.6 0.075 262 / 0.5));
 }
 [data-scene="day"] {
-  --sky: linear-gradient(to bottom, oklch(0.4 0.095 262), oklch(0.51 0.09 258) 35%, oklch(0.59 0.07 254) 60%);
-  --far: oklch(0.42 0.08 260);
-  --far-foot: oklch(0.62 0.07 256);
-  --mid: oklch(0.33 0.075 262);
-  --mid-foot: oklch(0.62 0.07 256);
-  --fog: linear-gradient(to bottom, transparent, oklch(0.62 0.07 256 / 0.85) 50%, oklch(0.62 0.07 256 / 0.55));
-  --firs-far: oklch(0.4 0.075 262);
-  --firs-far-foot: oklch(0.4 0.075 262 / 0);
-  --firs-near: oklch(0.19 0.055 266);
-  --firs-near-foot: oklch(0.19 0.055 266 / 0.9);
-  --mist: oklch(0.62 0.07 256 / 0.5);
+  --sky: linear-gradient(to bottom, light-dark(oklch(0.83 0.065 240), oklch(0.4 0.095 262)), light-dark(oklch(0.9 0.045 240), oklch(0.51 0.09 258)) 35%, light-dark(oklch(0.95 0.025 240), oklch(0.59 0.07 254)) 60%);
+  --far: light-dark(oklch(0.82 0.05 240), oklch(0.42 0.08 260));
+  --far-foot: light-dark(oklch(0.955 0.017 240), oklch(0.62 0.07 256));
+  --mid: light-dark(oklch(0.74 0.057 240), oklch(0.33 0.075 262));
+  --mid-foot: light-dark(oklch(0.955 0.017 240), oklch(0.62 0.07 256));
+  --fog: linear-gradient(to bottom, transparent, light-dark(oklch(0.955 0.017 240 / 0.9), oklch(0.62 0.07 256 / 0.85)) 50%, light-dark(oklch(0.955 0.017 240 / 0.6), oklch(0.62 0.07 256 / 0.55)));
+  --firs-far: light-dark(oklch(0.8 0.045 240), oklch(0.4 0.075 262));
+  --firs-far-foot: light-dark(oklch(0.8 0.045 240 / 0), oklch(0.4 0.075 262 / 0));
+  --firs-near: light-dark(oklch(0.6 0.06 240), oklch(0.19 0.055 266));
+  --firs-near-foot: light-dark(oklch(0.66 0.055 240 / 0.9), oklch(0.19 0.055 266 / 0.9));
+  --mist: light-dark(oklch(0.97 0.013 240 / 0.6), oklch(0.62 0.07 256 / 0.5));
 }
 [data-scene="dusk"] {
-  --sky: linear-gradient(to bottom, oklch(0.3 0.085 270), oklch(0.42 0.095 267) 35%, oklch(0.54 0.085 264) 60%);
-  --far: oklch(0.33 0.075 267);
-  --far-foot: oklch(0.55 0.095 265);
-  --mid: oklch(0.25 0.065 268);
-  --mid-foot: oklch(0.55 0.095 265);
-  --fog: linear-gradient(to bottom, transparent, oklch(0.55 0.095 265 / 0.85) 50%, oklch(0.55 0.095 265 / 0.55));
-  --firs-far: oklch(0.32 0.075 266);
-  --firs-far-foot: oklch(0.32 0.075 266 / 0);
-  --firs-near: oklch(0.19 0.055 266);
-  --firs-near-foot: oklch(0.19 0.055 266 / 0.9);
-  --mist: oklch(0.55 0.095 265 / 0.5);
+  --sky: linear-gradient(to bottom, light-dark(oklch(0.8 0.072 280), oklch(0.3 0.085 270)), light-dark(oklch(0.87 0.05 280), oklch(0.42 0.095 267)) 35%, light-dark(oklch(0.92 0.028 280), oklch(0.54 0.085 264)) 60%);
+  --far: light-dark(oklch(0.79 0.055 280), oklch(0.33 0.075 267));
+  --far-foot: light-dark(oklch(0.925 0.019 280), oklch(0.55 0.095 265));
+  --mid: light-dark(oklch(0.71 0.063 280), oklch(0.25 0.065 268));
+  --mid-foot: light-dark(oklch(0.925 0.019 280), oklch(0.55 0.095 265));
+  --fog: linear-gradient(to bottom, transparent, light-dark(oklch(0.925 0.019 280 / 0.9), oklch(0.55 0.095 265 / 0.85)) 50%, light-dark(oklch(0.925 0.019 280 / 0.6), oklch(0.55 0.095 265 / 0.55)));
+  --firs-far: light-dark(oklch(0.77 0.05 280), oklch(0.32 0.075 266));
+  --firs-far-foot: light-dark(oklch(0.77 0.05 280 / 0), oklch(0.32 0.075 266 / 0));
+  --firs-near: light-dark(oklch(0.57 0.066 280), oklch(0.19 0.055 266));
+  --firs-near-foot: light-dark(oklch(0.63 0.061 280 / 0.9), oklch(0.19 0.055 266 / 0.9));
+  --mist: light-dark(oklch(0.94 0.014 280 / 0.6), oklch(0.55 0.095 265 / 0.5));
 }
 [data-scene="night"] {
-  --sky: linear-gradient(to bottom, oklch(0.18 0.055 270), oklch(0.27 0.075 267) 35%, oklch(0.36 0.075 264) 60%);
-  --far: oklch(0.24 0.06 267);
-  --far-foot: oklch(0.38 0.085 265);
-  --mid: oklch(0.185 0.05 268);
-  --mid-foot: oklch(0.38 0.085 265);
-  --fog: linear-gradient(to bottom, transparent, oklch(0.38 0.085 265 / 0.85) 50%, oklch(0.38 0.085 265 / 0.55));
-  --firs-far: oklch(0.21 0.055 266);
-  --firs-far-foot: oklch(0.21 0.055 266 / 0);
-  --firs-near: oklch(0.13 0.04 267);
-  --firs-near-foot: oklch(0.13 0.04 267 / 0.9);
-  --mist: oklch(0.38 0.085 265 / 0.5);
+  --sky: linear-gradient(to bottom, light-dark(oklch(0.77 0.058 262), oklch(0.18 0.055 270)), light-dark(oklch(0.84 0.041 262), oklch(0.27 0.075 267)) 35%, light-dark(oklch(0.89 0.022 262), oklch(0.36 0.075 264)) 60%);
+  --far: light-dark(oklch(0.76 0.045 262), oklch(0.24 0.06 267));
+  --far-foot: light-dark(oklch(0.895 0.016 262), oklch(0.38 0.085 265));
+  --mid: light-dark(oklch(0.68 0.052 262), oklch(0.185 0.05 268));
+  --mid-foot: light-dark(oklch(0.895 0.016 262), oklch(0.38 0.085 265));
+  --fog: linear-gradient(to bottom, transparent, light-dark(oklch(0.895 0.016 262 / 0.9), oklch(0.38 0.085 265 / 0.85)) 50%, light-dark(oklch(0.895 0.016 262 / 0.6), oklch(0.38 0.085 265 / 0.55)));
+  --firs-far: light-dark(oklch(0.74 0.041 262), oklch(0.21 0.055 266));
+  --firs-far-foot: light-dark(oklch(0.74 0.041 262 / 0), oklch(0.21 0.055 266 / 0));
+  --firs-near: light-dark(oklch(0.54 0.054 262), oklch(0.13 0.04 267));
+  --firs-near-foot: light-dark(oklch(0.6 0.05 262 / 0.9), oklch(0.13 0.04 267 / 0.9));
+  --mist: light-dark(oklch(0.91 0.011 262 / 0.6), oklch(0.38 0.085 265 / 0.5));
 }
 @media (width >= 48rem) {
   :root {

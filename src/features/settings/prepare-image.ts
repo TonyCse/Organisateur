@@ -25,10 +25,10 @@ function colorsOf(context: CanvasRenderingContext2D) {
 }
 
 /** La couleur du voile vient des tokens, convertie en RVB par le navigateur. */
-function nightColor() {
+function veilColor() {
   const context = document.createElement("canvas").getContext("2d");
   if (!context) throw new Error("Canvas indisponible");
-  context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--color-night");
+  context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--photo-veil");
   context.fillRect(0, 0, 1, 1);
   const [r = 0, g = 0, b = 0] = context.getImageData(0, 0, 1, 1).data;
   return [r, g, b] as const;
@@ -46,7 +46,7 @@ export async function prepareImage(file: File): Promise<{ blob: Blob; veil: numb
     Math.max(1, Math.round(image.width * scale)),
     Math.max(1, Math.round(image.height * scale)),
   );
-  const veil = veilFor(colorsOf(draw(image, SAMPLE, SAMPLE)), nightColor());
+  const veil = veilFor(colorsOf(draw(image, SAMPLE, SAMPLE)), veilColor());
   image.close();
 
   for (const quality of QUALITIES) {

@@ -13,7 +13,7 @@ type Props = { amountCl: number; goalCl: number; glassCl: number };
 const steps = [1, 2, 3] as const;
 
 const buttonClass =
-  "pressable grid size-11 shrink-0 place-items-center rounded-full border border-glass-line border-t-glass-edge bg-selected font-medium hover:bg-pill-strong disabled:cursor-default disabled:text-ink-muted disabled:hover:bg-selected";
+  "pressable grid size-11 shrink-0 place-items-center rounded-full border border-glass-line bg-selected font-medium hover:bg-pill-strong disabled:cursor-default disabled:text-ink-muted disabled:hover:bg-selected";
 
 export function WaterWidget({ amountCl: saved, goalCl, glassCl }: Props) {
   const [amount, change] = useOptimistic(saved, (current, glasses: Glasses) =>
@@ -30,11 +30,11 @@ export function WaterWidget({ amountCl: saved, goalCl, glassCl }: Props) {
   return (
     <section
       aria-labelledby="eau-titre"
-      className="glass relative grid w-full grid-cols-[var(--glass-column)_minmax(0,1fr)] min-h-72 gap-3 rounded-panel p-4 sm:gap-4 sm:p-5"
+      className="glass relative grid w-full grid-cols-[var(--glass-column)_minmax(0,1fr)] min-h-(--card-height) gap-3 rounded-panel p-4 sm:gap-4 sm:p-5"
     >
-      {/* Le dessin, filet d'eau compris, tient dans la hauteur minimale de la carte. */}
+      {/* Le dessin, filet d'eau compris, tient dans la hauteur de la carte. */}
       <div className="relative">
-        <div className="pointer-events-none absolute -bottom-3 left-1/2 sm:-bottom-4 w-(--glass-width) -translate-x-1/2">
+        <div className="pointer-events-none absolute -bottom-3 left-1/2 w-(--glass-width) -translate-x-1/2">
           <Glass level={amount / goalCl} />
         </div>
       </div>
@@ -59,7 +59,7 @@ export function WaterWidget({ amountCl: saved, goalCl, glassCl }: Props) {
           <p className="mt-1 text-ink-soft">sur {formatVolume(goalCl)}</p>
           <p className="text-ink-soft">{describeProgress(amount, goalCl, glassCl)}</p>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-1 sm:gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-1 sm:gap-1.5">
           {steps.map((glasses) => (
             <button
               key={glasses}

@@ -194,3 +194,38 @@ test("aucun écran ne déborde en largeur", async ({ page, as }) => {
     }
   }
 });
+
+test("l'apparence choisie est gardée au rechargement", async ({ page, as }) => {
+  await as("eau");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await open(page, "/reglages");
+  const scheme = () => page.evaluate(() => getComputedStyle(document.body).color);
+  const dark = await scheme();
+  await page.getByText("Clair", { exact: true }).click();
+  await expect.poll(scheme).not.toBe(dark);
+  const light = await scheme();
+  await reload(page);
+  await expect(page.getByRole("radio", { name: "Clair" })).toBeChecked();
+  expect(await scheme()).toBe(light);
+});
+
+test("les cartes de l'accueil ont la même hauteur et le verre reste dans la sienne", async ({
+  page,
+  as,
+}) => {
+  await as("eau");
+  for (const width of [390, 1024, 1440, 1600, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, "/");
+    const cards = page.locator("main section");
+    const heights = await cards.evaluateAll((list) => list.map((card) => (card as HTMLElement).offsetHeight));
+    expect(heights).toHaveLength(4);
+    expect(new Set(heights).size, `${width} px : ${heights.join(", ")}`).toBe(1);
+
+    const card = await page.getByRole("region", { name: "Eau" }).boundingBox();
+    const glass = await page.locator("canvas").boundingBox();
+    if (!card || !glass) throw new Error("Carte ou verre absent");
+    expect(glass.y).toBeGreaterThanOrEqual(card.y);
+    expect(glass.y + glass.height).toBeLessThanOrEqual(card.y + card.height);
+  }
+});

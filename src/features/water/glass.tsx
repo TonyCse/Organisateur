@@ -77,7 +77,7 @@ export function Glass({ level }: { level: number }) {
   }, [level, still]);
 
   return (
-    <div aria-hidden className="relative aspect-[200/400] w-full">
+    <div aria-hidden className="relative aspect-[200/236] w-full">
       <GlassBack />
       <canvas ref={canvas} className="absolute inset-0 size-full" />
       <GlassFront />

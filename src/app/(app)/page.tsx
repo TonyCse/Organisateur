@@ -31,11 +31,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
           goalCl={settings.waterGoalCl}
           glassCl={settings.glassCl}
         />
-        {/* Empilés sur écran moyen, chacun sa colonne sur grand écran. */}
-        <div className="contents xl:grid xl:gap-4 2xl:contents">
-          <HabitsWidget habits={habits} />
-          <FocusWidget tasks={tasks} />
-        </div>
+        <HabitsWidget habits={habits} />
+        <FocusWidget tasks={tasks} />
       </TodayTasks>
     </div>
   );
