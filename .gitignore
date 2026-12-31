@@ -12,3 +12,6 @@ test-results
 playwright-report
 .DS_Store
 .local-db
+
+# Captures de référence : images de tiers, gardées en local
+docs/refs/

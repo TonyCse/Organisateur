@@ -48,3 +48,38 @@ html[data-hidden] * {
     transition: none !important;
   }
 }
+
+/* Fiche : glisse depuis le bas, à l'ouverture comme à la fermeture */
+@layer components {
+  .sheet {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+    transition:
+      opacity var(--duration-press) ease-out,
+      transform var(--duration-press) var(--ease-out-soft),
+      overlay var(--duration-press) allow-discrete,
+      display var(--duration-press) allow-discrete;
+  }
+  .sheet::backdrop {
+    background: var(--color-backdrop);
+    opacity: 0;
+    transition: opacity var(--duration-press) ease-out;
+  }
+  .sheet[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--duration-sheet);
+  }
+  .sheet[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .sheet[open] {
+      opacity: 0;
+      transform: translate3d(0, 48px, 0);
+    }
+    .sheet[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}

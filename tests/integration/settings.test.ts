@@ -1,42 +1,15 @@
-import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { startLocalDb } from "../../scripts/local-db.mjs";
+import { afterAll, beforeAll, expect, it } from "vitest";
+import { alice, bob, session, startTestDb } from "./setup";
 
-const session = vi.hoisted(() => ({
-  user: null as { id: string; email: string; name: string } | null,
-}));
-
-vi.mock("@/server/auth", () => ({
-  auth: async () => (session.user ? { user: session.user } : null),
-}));
-vi.mock("next/navigation", () => ({
-  redirect: (url: string) => {
-    throw new Error(`redirect:${url}`);
-  },
-}));
-
-const alice = { id: "alice", email: "alice@exemple.fr", name: "Alice Martin" };
-const bob = { id: "bob", email: "bob@exemple.fr", name: "Bob" };
-
-let database: Awaited<ReturnType<typeof startLocalDb>>;
+let database: Awaited<ReturnType<typeof startTestDb>>;
 let dal: typeof import("@/server/dal/settings");
-let db: typeof import("@/server/db").db;
 
 beforeAll(async () => {
-  database = await startLocalDb({ port: 5441 });
-  vi.stubEnv("DATABASE_URL", database.url);
-  vi.stubEnv("AUTH_SECRET", "x".repeat(32));
-  vi.stubEnv("AUTH_GITHUB_ID", "id");
-  vi.stubEnv("AUTH_GITHUB_SECRET", "secret");
-  vi.stubEnv("ALLOWED_EMAILS", "alice@exemple.fr, bob@exemple.fr");
-  ({ db } = await import("@/server/db"));
+  database = await startTestDb(5441);
   dal = await import("@/server/dal/settings");
-  await db.user.createMany({ data: [alice, bob] });
 });
 
-afterAll(async () => {
-  await db?.$disconnect();
-  await database?.stop();
-});
+afterAll(() => database?.stop());
 
 it("crée les réglages par défaut à la première visite", async () => {
   session.user = alice;
@@ -73,7 +46,7 @@ it("renvoie vers la connexion sans session ou avec une adresse retirée", async 
 
 it("la base refuse deux sessions de focus actives pour un même utilisateur", async () => {
   const create = () =>
-    db.focusSession.create({
+    database.db.focusSession.create({
       data: {
         id: crypto.randomUUID(),
         userId: "alice",

@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { app } from "@/config/app";
 import type { SettingsPatch } from "@/lib/settings-schema";
 import { db } from "@/server/db";
 import { requireUser } from "./session";
@@ -41,4 +42,8 @@ export async function initTimezone(timezone: string) {
     where: { userId: user.id, timezone: null },
     data: { timezone },
   });
+}
+
+export async function getTimezone(): Promise<string> {
+  return (await getSettings()).timezone ?? app.defaultTimezone;
 }

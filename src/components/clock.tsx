@@ -4,12 +4,15 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
 import { localNow, type LocalNow } from "@/lib/dates";
 
-const ClockContext = createContext<LocalNow | null>(null);
+type Clock = LocalNow & { instant: number; timezone: string };
+
+const ClockContext = createContext<Clock | null>(null);
 
 type Props = {
   /** Instant du rendu serveur : même valeur des deux côtés à l'hydratation. */
@@ -43,11 +46,17 @@ export function ClockProvider({ initialNow, timezone, children }: Props) {
     };
   }, []);
 
-  return <ClockContext value={localNow(now, timezone)}>{children}</ClockContext>;
+  const value = useMemo(
+    () => ({ ...localNow(now, timezone), instant: now, timezone }),
+    [now, timezone],
+  );
+  return <ClockContext value={value}>{children}</ClockContext>;
 }
 
-export function useLocalNow(): LocalNow {
+export function useClock(): Clock {
   const value = useContext(ClockContext);
-  if (!value) throw new Error("useLocalNow hors de ClockProvider");
+  if (!value) throw new Error("useClock hors de ClockProvider");
   return value;
 }
+
+export const useLocalNow: () => LocalNow = useClock;

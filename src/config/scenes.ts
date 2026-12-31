@@ -1,7 +1,5 @@
 export type SceneId = "dawn" | "day" | "dusk" | "night";
 
-export const sceneIds: readonly SceneId[] = ["dawn", "day", "dusk", "night"];
-
 /**
  * Photos de fond. Pour en ajouter une : déposer le fichier dans
  * public/scenes/ puis remplacer null par son chemin, ex. "/scenes/aube.jpg".

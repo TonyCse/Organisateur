@@ -1,11 +1,13 @@
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { ClockProvider } from "@/components/clock";
+import { KeepFresh } from "@/components/keep-fresh";
 import { Nav } from "@/components/nav";
+import { Providers } from "@/components/providers";
 import { Scene } from "@/components/scene";
+import { Shortcuts } from "@/components/shortcuts";
 import { TimezoneSync } from "@/components/timezone-sync";
-import { app } from "@/config/app";
-import { getSettings } from "@/server/dal/settings";
+import { getSettings, getTimezone } from "@/server/dal/settings";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   await connection();
@@ -16,23 +18,27 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       // Rendu à la requête : l'heure du serveur est l'instant voulu.
       // eslint-disable-next-line react-hooks/purity
       initialNow={Date.now()}
-      timezone={settings.timezone ?? app.defaultTimezone}
+      timezone={await getTimezone()}
     >
-      <a
-        href="#contenu"
-        className="sr-only z-30 rounded-control bg-night px-4 py-3 focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
-      >
-        Aller au contenu
-      </a>
-      <Scene setting={settings.scene} />
-      <Nav />
-      <main
-        id="contenu"
-        className="px-5 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] md:pt-14 md:ml-64 md:px-10 md:pb-14"
-      >
-        <div className="mx-auto max-w-7xl">{children}</div>
-      </main>
-      {settings.timezone === null && <TimezoneSync />}
+      <Providers>
+        <a
+          href="#contenu"
+          className="sr-only z-30 rounded-control bg-night px-4 py-3 focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+        >
+          Aller au contenu
+        </a>
+        <Scene setting={settings.scene} />
+        <Nav />
+        <main
+          id="contenu"
+          className="px-5 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] md:pt-12 md:ml-64 md:px-10 md:pb-6"
+        >
+          <div className="mx-auto max-w-7xl">{children}</div>
+        </main>
+        {settings.timezone === null && <TimezoneSync />}
+        <KeepFresh />
+        <Shortcuts />
+      </Providers>
     </ClockProvider>
   );
 }
