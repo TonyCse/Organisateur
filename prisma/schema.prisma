@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Auth.js ----------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  settings      Settings?
+  tasks         Task[]
+  habits        Habit[]
+  habitLogs     HabitLog[]
+  waterDays     WaterDay[]
+  focusSessions FocusSession[]
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+// ---------- Application ----------
+
+enum Scene {
+  AUTO
+  DAWN
+  DAY
+  DUSK
+  NIGHT
+}
+
+enum FocusStatus {
+  RUNNING
+  PAUSED
+  COMPLETED
+  STOPPED
+}
+
+model Settings {
+  userId      String  @id
+  firstName   String
+  scene       Scene   @default(AUTO)
+  /// Null tant que le navigateur ne l'a pas communiqué.
+  timezone    String?
+  waterGoalCl Int     @default(200)
+  glassCl     Int     @default(25)
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Task {
+  id            String         @id @db.Uuid
+  userId        String
+  title         String
+  /// Jour civil dans le fuseau de l'utilisateur, jamais un instant.
+  date          DateTime?      @db.Date
+  /// Minutes depuis minuit (0 à 1439).
+  timeMin       Int?
+  doneAt        DateTime?      @db.Timestamptz(3)
+  position      Float
+  deletedAt     DateTime?      @db.Timestamptz(3)
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  focusSessions FocusSession[]
+
+  @@index([userId, date])
+}
+
+model Habit {
+  id         String     @id @db.Uuid
+  userId     String
+  title      String
+  position   Float
+  archivedAt DateTime?  @db.Timestamptz(3)
+  deletedAt  DateTime?  @db.Timestamptz(3)
+  createdAt  DateTime   @default(now()) @db.Timestamptz(3)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs       HabitLog[]
+
+  @@unique([id, userId])
+  @@index([userId, position])
+}
+
+model HabitLog {
+  habitId String   @db.Uuid
+  userId  String
+  date    DateTime @db.Date
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Clé composite : la base refuse un pointage sur le rituel d'un autre.
+  habit   Habit    @relation(fields: [habitId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@id([habitId, date])
+  @@index([userId, date])
+}
+
+model WaterDay {
+  userId   String
+  date     DateTime @db.Date
+  amountCl Int      @default(0)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date])
+}
+
+model FocusSession {
+  id           String      @id @db.Uuid
+  userId       String
+  taskId       String?     @db.Uuid
+  durationMin  Int
+  startedAt    DateTime    @db.Timestamptz(3)
+  /// Null en pause.
+  endsAt       DateTime?   @db.Timestamptz(3)
+  /// Renseigné en pause.
+  remainingSec Int?
+  status       FocusStatus
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task         Task?       @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status])
+}

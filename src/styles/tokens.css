@@ -1,0 +1,112 @@
+/* Toutes les valeurs de design. Aucun composant ne les écrit en dur. */
+@theme {
+  /* Textes : blancs froids */
+  --color-ink: oklch(0.98 0.008 240);
+  --color-ink-soft: oklch(0.88 0.02 240);
+  --color-ink-muted: oklch(0.8 0.028 240);
+
+  /* Bleus */
+  --color-night: oklch(0.17 0.04 258);
+  --color-ice: oklch(0.86 0.06 232);
+  --color-focus: oklch(0.88 0.08 225);
+
+  /* Seule couleur chaude : réservée au moment présent */
+  --color-now: oklch(0.85 0.09 85);
+
+  /* Erreur : reste froide pour ne pas concurrencer le doré */
+  --color-alert: oklch(0.85 0.08 350);
+
+  /* Verre */
+  --color-glass: oklch(0.24 0.045 256 / 0.58);
+  --color-glass-line: oklch(0.95 0.02 240 / 0.14);
+  --color-glass-edge: oklch(0.98 0.01 240 / 0.34);
+  --color-hover: oklch(0.95 0.02 240 / 0.08);
+  --color-selected: oklch(0.95 0.02 240 / 0.15);
+
+  --radius-control: 14px;
+  --radius-card: 20px;
+  --radius-panel: 24px;
+
+  --blur-glass: 22px;
+
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --text-display: clamp(2.75rem, 1.6rem + 5vw, 6rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.035em;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Ressort légèrement amorti, sans dépassement marqué */
+  --ease-spring: linear(
+    0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017,
+    1.077, 1.021 33.1%, 0.996 41%, 1.001 60%, 1
+  );
+
+  --animate-mist-far: mist 140s ease-in-out infinite alternate;
+  --animate-mist-near: mist 90s ease-in-out infinite alternate-reverse;
+  --animate-enter: enter 600ms var(--ease-out-soft) both;
+
+  @keyframes mist {
+    from { transform: translate3d(-12%, 0, 0); }
+    to { transform: translate3d(12%, -2%, 0); }
+  }
+  @keyframes enter {
+    from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  }
+}
+
+:root {
+  --duration-press: 200ms;
+  --duration-move: 500ms;
+  --duration-scene: 700ms;
+  --nav-item: 3rem;
+
+  /* Voile entre le paysage et l'interface, pour garder le contraste AA */
+  --scene-veil: linear-gradient(
+    to bottom,
+    oklch(0.2 0.045 258 / 0.35),
+    oklch(0.2 0.045 258 / 0.26) 45%,
+    oklch(0.17 0.04 258 / 0.45)
+  );
+}
+
+/* Paysages de remplacement : ciel, puis crêtes (sommet et pied) de la plus lointaine à la plus proche */
+[data-scene="dawn"] {
+  --sky: linear-gradient(to bottom, oklch(0.31 0.075 264), oklch(0.43 0.075 252) 40%, oklch(0.52 0.06 240) 75%);
+  --ridge-far: oklch(0.43 0.065 250);
+  --ridge-far-foot: oklch(0.52 0.055 242);
+  --ridge-mid: oklch(0.34 0.06 254);
+  --ridge-mid-foot: oklch(0.43 0.06 248);
+  --ridge-near: oklch(0.23 0.045 259);
+  --ridge-near-foot: oklch(0.27 0.05 256);
+  --mist: oklch(0.8 0.045 238 / 0.2);
+}
+[data-scene="day"] {
+  --sky: linear-gradient(to bottom, oklch(0.38 0.095 252), oklch(0.48 0.09 244) 40%, oklch(0.56 0.07 236) 75%);
+  --ridge-far: oklch(0.48 0.075 244);
+  --ridge-far-foot: oklch(0.57 0.06 236);
+  --ridge-mid: oklch(0.38 0.07 249);
+  --ridge-mid-foot: oklch(0.48 0.065 243);
+  --ridge-near: oklch(0.27 0.055 255);
+  --ridge-near-foot: oklch(0.32 0.06 252);
+  --mist: oklch(0.88 0.035 235 / 0.2);
+}
+[data-scene="dusk"] {
+  --sky: linear-gradient(to bottom, oklch(0.22 0.06 266), oklch(0.33 0.075 260) 40%, oklch(0.46 0.07 250) 75%);
+  --ridge-far: oklch(0.35 0.065 256);
+  --ridge-far-foot: oklch(0.45 0.06 250);
+  --ridge-mid: oklch(0.27 0.055 259);
+  --ridge-mid-foot: oklch(0.35 0.06 255);
+  --ridge-near: oklch(0.185 0.042 262);
+  --ridge-near-foot: oklch(0.22 0.047 259);
+  --mist: oklch(0.7 0.06 247 / 0.18);
+}
+[data-scene="night"] {
+  --sky: linear-gradient(to bottom, oklch(0.13 0.035 264), oklch(0.2 0.05 260) 40%, oklch(0.3 0.055 252) 75%);
+  --ridge-far: oklch(0.235 0.047 256);
+  --ridge-far-foot: oklch(0.31 0.052 252);
+  --ridge-mid: oklch(0.185 0.042 259);
+  --ridge-mid-foot: oklch(0.24 0.047 256);
+  --ridge-near: oklch(0.13 0.03 262);
+  --ridge-near-foot: oklch(0.155 0.035 260);
+  --mist: oklch(0.6 0.055 247 / 0.15);
+}
