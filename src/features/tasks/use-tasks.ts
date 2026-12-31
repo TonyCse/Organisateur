@@ -4,6 +4,7 @@ import { useOptimistic, useTransition } from "react";
 import { useLocalNow } from "@/components/clock";
 import { useToast } from "@/components/toast";
 import { formatDay } from "@/lib/dates";
+import { save } from "@/lib/save";
 import type { NewTask, Task } from "@/lib/tasks";
 import * as actions from "@/server/actions/tasks";
 import type { ActionResult } from "@/server/actions/result";
@@ -36,12 +37,10 @@ export function useTasks(saved: Task[]) {
   const now = useLocalNow();
   const toast = useToast();
 
-  const run = (optimistic: Change, save: () => Promise<ActionResult>, onFail?: () => void) =>
+  const run = (optimistic: Change, request: () => Promise<ActionResult>, onFail?: () => void) =>
     startTransition(async () => {
       change(optimistic);
-      const result = await save().catch(
-        (): ActionResult => ({ ok: false, error: "Connexion perdue. Rien n'a été enregistré." }),
-      );
+      const result = await save(request());
       if (result.ok) return;
       toast({ message: result.error, tone: "error" });
       onFail?.();

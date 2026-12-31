@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useRef, useState, type Ref } from "react";
+import { useRef, useState, type ReactNode, type Ref } from "react";
 import { useLocalNow } from "@/components/clock";
 import { formatTime } from "@/lib/dates";
 import { springs } from "@/lib/motion";
@@ -13,7 +13,13 @@ import { useTasks } from "./use-tasks";
 
 const EXAMPLE = "relancer Karim à 18h30, sport à 20h, demain envoyer le devis";
 
-export function TodayTasks({ tasks: saved }: { tasks: Task[] }) {
+type Props = {
+  tasks: Task[];
+  /** Autres widgets, posés à côté de la liste. */
+  children?: ReactNode;
+};
+
+export function TodayTasks({ tasks: saved, children }: Props) {
   const { tasks, add, toggle, edit, remove } = useTasks(saved);
   const now = useLocalNow();
   const composer = useRef<ComposerHandle>(null);
@@ -41,42 +47,45 @@ export function TodayTasks({ tasks: saved }: { tasks: Task[] }) {
     <>
       <Composer ref={composer} onSubmit={add} />
 
-      <section aria-labelledby="taches-titre" className="glass w-full max-w-xl self-end rounded-panel p-3 pt-5 lg:max-w-md">
-        <div className="mb-3 flex items-baseline justify-between px-3">
-          <h2 ref={heading} id="taches-titre" tabIndex={-1} className="text-lg font-medium outline-none">
-            Tâches du jour
-          </h2>
-          {total > 0 && (
-            <p className="text-ink-soft tabular-nums">
-              {done.length} sur {total}
-            </p>
-          )}
-        </div>
-
-        {total === 0 ? (
-          <div className="px-3 pt-4 pb-6">
-            <p className="text-2xl font-extralight">Rien de prévu aujourd&apos;hui.</p>
-            <button
-              type="button"
-              onClick={() => composer.current?.fill(EXAMPLE)}
-              className="pressable mt-4 min-h-11 rounded-control border border-glass-line px-4 py-2.5 text-left text-ink-soft hover:bg-hover"
-            >
-              Essaie : « {EXAMPLE} »
-            </button>
+      <div className="grid items-end gap-4 self-end max-lg:max-w-xl lg:max-w-4xl lg:grid-cols-[minmax(0,1fr)_25rem]">
+        <section aria-labelledby="taches-titre" className="glass w-full rounded-panel p-3 pt-5">
+          <div className="mb-3 flex items-baseline justify-between px-3">
+            <h2 ref={heading} id="taches-titre" tabIndex={-1} className="text-lg font-medium outline-none">
+              Tâches du jour
+            </h2>
+            {total > 0 && (
+              <p className="text-ink-soft tabular-nums">
+                {done.length} sur {total}
+              </p>
+            )}
           </div>
-        ) : (
-          <ul className="relative">
-            <AnimatePresence initial={false} mode="popLayout">
-              {late.map(row)}
-              {(late.length > 0 || next.length > 0) && (
-                <NowLine key="maintenant" minutes={now.minutes} />
-              )}
-              {next.map(row)}
-              {done.map(row)}
-            </AnimatePresence>
-          </ul>
-        )}
-      </section>
+
+          {total === 0 ? (
+            <div className="px-3 pt-4 pb-6">
+              <p className="text-2xl font-extralight">Rien de prévu aujourd&apos;hui.</p>
+              <button
+                type="button"
+                onClick={() => composer.current?.fill(EXAMPLE)}
+                className="pressable mt-4 min-h-11 rounded-control border border-glass-line px-4 py-2.5 text-left text-ink-soft hover:bg-hover"
+              >
+                Essaie : « {EXAMPLE} »
+              </button>
+            </div>
+          ) : (
+            <ul className="relative">
+              <AnimatePresence initial={false} mode="popLayout">
+                {late.map(row)}
+                {(late.length > 0 || next.length > 0) && (
+                  <NowLine key="maintenant" minutes={now.minutes} />
+                )}
+                {next.map(row)}
+                {done.map(row)}
+              </AnimatePresence>
+            </ul>
+          )}
+        </section>
+        {children}
+      </div>
 
       <TaskSheet
         task={sheet.task}

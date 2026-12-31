@@ -1,6 +1,7 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
+import { save } from "@/lib/save";
 import type { SceneSetting } from "@/lib/settings-schema";
 import { saveSettings } from "@/server/actions/settings";
 
@@ -21,10 +22,7 @@ export function ScenePicker({ value }: { value: SceneSetting }) {
     startTransition(async () => {
       setSelected(scene);
       setError(null);
-      const result = await saveSettings({ scene }).catch(() => ({
-        ok: false as const,
-        error: "Connexion perdue. Réglage non enregistré.",
-      }));
+      const result = await save(saveSettings({ scene }));
       if (!result.ok) setError(result.error);
     });
 
